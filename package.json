@@ -1,0 +1,49 @@
+{
+  "name": "@it-bens-ai/commit-message-agent-tools",
+  "version": "2.0.0",
+  "description": "Conventional Commit message skill for pi, with project overlays delivered by an extension, plus the skill that sets up a project's overlay.",
+  "type": "module",
+  "license": "MIT",
+  "author": { "name": "Martin Bens", "email": "martin.bens@it-bens.de" },
+  "homepage": "https://github.com/it-bens-ai/commit-message-agent-tools#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/it-bens-ai/commit-message-agent-tools.git" },
+  "bugs": "https://github.com/it-bens-ai/commit-message-agent-tools/issues",
+  "keywords": ["pi-package", "commit-messages", "conventional-commits", "skill"],
+  "pi": {
+    "skills": ["./plugins/commit-message-writer/skills", "./plugins/commit-message-writer-extension-setup/skills"],
+    "extensions": ["./plugins/commit-message-writer/pi/index.ts"]
+  },
+  "files": [
+    "plugins/commit-message-writer/skills/",
+    "plugins/commit-message-writer/pi/",
+    "plugins/commit-message-writer/README.md",
+    "plugins/commit-message-writer/CHANGELOG.md",
+    "plugins/commit-message-writer-extension-setup/skills/",
+    "plugins/commit-message-writer-extension-setup/README.md",
+    "plugins/commit-message-writer-extension-setup/CHANGELOG.md",
+    "!**/*.log"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "lint": "eslint . --max-warnings 0",
+    "test": "node --test \"plugin-tests/commit-message-writer/pi/*.test.ts\""
+  },
+  "engines": { "node": ">=22.19.0" },
+  "publishConfig": { "access": "public" },
+  "peerDependencies": { "@earendil-works/pi-coding-agent": "*" },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.5",
+    "eslint": "10.13.0",
+    "eslint-plugin-n": "18.5.0",
+    "eslint-plugin-perfectionist": "5.13.0",
+    "eslint-plugin-promise": "7.3.0",
+    "eslint-plugin-regexp": "3.3.1",
+    "eslint-plugin-sonarjs": "4.2.2",
+    "eslint-plugin-unicorn": "79.0.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1"
+  }
+}

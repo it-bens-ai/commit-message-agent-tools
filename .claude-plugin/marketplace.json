@@ -1,0 +1,24 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "commit-message-agent-tools",
+  "owner": {
+    "name": "Martin Bens",
+    "email": "martin.bens@it-bens.de"
+  },
+  "metadata": {
+    "description": "Conventional Commit message writing skill and its project-extension setup for AI coding agents",
+    "pluginRoot": "./plugins"
+  },
+  "plugins": [
+    {
+      "name": "commit-message-writer",
+      "source": "./plugins/commit-message-writer",
+      "category": "development"
+    },
+    {
+      "name": "commit-message-writer-extension-setup",
+      "source": "./plugins/commit-message-writer-extension-setup",
+      "category": "development"
+    }
+  ]
+}

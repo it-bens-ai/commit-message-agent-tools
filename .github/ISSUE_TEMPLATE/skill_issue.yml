@@ -1,0 +1,59 @@
+name: Skill issue
+description: Report a problem with the writing-commit-messages or setting-up-commit-message-writer-extension skill.
+title: "[SKILL] "
+labels: [skill]
+body:
+  - type: dropdown
+    id: host
+    attributes:
+      label: Host
+      options: [Claude Code, Codex, Pi]
+    validations:
+      required: true
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Skill
+      options: [writing-commit-messages, setting-up-commit-message-writer-extension]
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode (writing-commit-messages only)
+      options: [Staged, Squash, Rewrite, Validation, Not applicable]
+    validations:
+      required: true
+  - type: textarea
+    id: input
+    attributes:
+      label: Prompt or arguments
+      description: Remove private content before posting.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual output
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected output
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Plugin version
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
