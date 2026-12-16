@@ -11,7 +11,8 @@
   "keywords": ["pi-package", "commit-messages", "conventional-commits", "skill"],
   "pi": {
     "skills": ["./plugins/commit-message-writer/skills", "./plugins/commit-message-writer-extension-setup/skills"],
-    "extensions": ["./plugins/commit-message-writer/pi/index.ts"]
+    "extensions": ["./plugins/commit-message-writer/pi/index.ts"],
+    "image": "https://raw.githubusercontent.com/it-bens-ai/commit-message-agent-tools/main/.github/assets/social-preview.png"
   },
   "files": [
     "plugins/commit-message-writer/skills/",

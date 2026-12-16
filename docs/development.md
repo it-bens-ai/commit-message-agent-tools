@@ -38,6 +38,7 @@ plugin-tests/commit-message-writer/fixtures/pi/  # Scripted model for the Pi end
 .github/workflows/ci.yml                    # Path-filtered Node and Bash tests, lint, and version check
 .github/workflows/npm-publish.yml           # Stages the Pi package on npm on v* tags
 .github/ISSUE_TEMPLATE/                     # Issue forms
+.github/assets/social-preview.png           # README header image and Pi gallery preview (pi.image)
 .gitignore                                  # Ignored local files, node_modules/, and .bats/
 .shellcheckrc                               # ShellCheck rules
 renovate.json                               # Dependency update rules

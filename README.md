@@ -1,3 +1,5 @@
+![Commit Message Agent Tools](./.github/assets/social-preview.png)
+
 # Commit Message Agent Tools
 
 [![CI](https://github.com/it-bens-ai/commit-message-agent-tools/actions/workflows/ci.yml/badge.svg)](https://github.com/it-bens-ai/commit-message-agent-tools/actions/workflows/ci.yml)
