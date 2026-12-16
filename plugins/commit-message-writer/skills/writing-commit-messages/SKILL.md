@@ -1,6 +1,6 @@
 ---
 name: writing-commit-messages
-version: 2.0.0
+version: 2.0.1
 description: Use when the user asks to generate, write, draft, or validate a commit message, squash commit, or merge commit message. Detects mode (staged, squash, rewrite) from arguments and message context. Do NOT activate during implementation work; only when the user is ready to capture a finished change or validate an existing one.
 model: sonnet
 effort: high

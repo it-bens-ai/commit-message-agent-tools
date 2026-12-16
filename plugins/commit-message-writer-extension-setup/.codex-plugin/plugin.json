@@ -1,6 +1,6 @@
 {
   "name": "commit-message-writer-extension-setup",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Set up project-specific overlays for the commit-message-writer skill.",
   "author": {
     "name": "Martin Bens",
