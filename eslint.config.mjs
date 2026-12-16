@@ -1,5 +1,6 @@
 // @ts-check
 import eslint from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import nodePlugin from 'eslint-plugin-n';
 import perfectionist from 'eslint-plugin-perfectionist';
 import promisePlugin from 'eslint-plugin-promise';
@@ -8,7 +9,7 @@ import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default defineConfig(
   // Global ignores
   {
     ignores: ['.bats/**', 'eslint.config.mjs'],
@@ -185,6 +186,7 @@ export default tseslint.config(
       // Node.js rules
       ...nodePlugin.configs['flat/recommended-module'].rules,
       'n/no-missing-import': 'off', // TypeScript resolves imports, including the .ts extensions
+      'n/require-child-process-timeout': 'error', // Every child process call carries a timeout so a hang fails instead of blocking
 
       // General strict rules
       'no-console': 'error',
