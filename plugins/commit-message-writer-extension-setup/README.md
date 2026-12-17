@@ -18,21 +18,22 @@ On Pi:
 /skill:setting-up-commit-message-writer-extension
 ```
 
-The skill detects the active host and gathers the overlay content in `.claude/hook-contexts/writing-commit-messages.md`. Claude Code delivers it through project hooks. Codex uses a committed root `AGENTS.override.md` that instructs the agent to read the same file whenever the writing skill is used. On Pi the extension in the `@it-bens-ai/commit-message-agent-tools` package reads the file, so the skill writes nothing else. It checks with `pi --version` that Pi is 1.2.0 or newer and with `pi list` that the package is installed. When a check fails, it tells the user how to fix it and reports the setup as incomplete.
+The skill detects the active host and gathers the overlay content in `.agents/extensions/commit-message-writer/writing-commit-messages.md`. When the project already has an overlay under `.pi` or `.claude` at the same subpath, the skill keeps it there. On Claude Code the `commit-message-writer` plugin's hooks read the file, and the skill checks with `claude plugin list` that the plugin is installed and enabled at 3.0.0 or newer. Codex uses a committed root `AGENTS.override.md` that instructs the agent to read the same file whenever the writing skill is used. On Pi the extension in the `@it-bens-ai/commit-message-agent-tools` package reads the file. The skill checks with `pi --version` that Pi is 1.2.0 or newer and with `pi list` that the package is installed. When a check fails, it tells the user how to fix it and reports the setup as incomplete.
+
+A project set up before 3.0.0 has its overlay at `.claude/hook-contexts/writing-commit-messages.md` and hook entries in `.claude/settings.json` or `.claude/settings.local.json`. No host reads that path any more. Run the skill again: it offers the former content as the starting point for the overlay at the new path, deletes the former file, and removes the former hook entries after you approve the plan.
 
 ## Skills
 
 ### Setting Up the Extension
 
-**Triggers:** "set up the commit-message-writer extension", "wire up the writing-commit-messages overlay", "install the commit-message-writer hook plumbing".
+**Triggers:** "set up the commit-message-writer extension", "wire up the writing-commit-messages overlay", "migrate the commit-message-writer overlay".
 
 **Produces in the target project:**
-- `.claude/hook-contexts/writing-commit-messages.md`: overlay content. Holds the named-value assignments and `## Pre-Step-N` / `## Post-Step-N` sections that the parent skill formally exposes as extension points. The setup skill translates free-form user intent into these formal options.
-- `.claude/settings.json` (or `.claude/settings.local.json`) entries:
-  - `PostToolUse` with matcher `Skill`, gated on `tool_input.skill == "commit-message-writer:writing-commit-messages"`.
-  - `UserPromptSubmit`, gated on a prompt that begins with `/commit-message-writer:writing-commit-messages`.
-- For Codex, a committed root `AGENTS.override.md` section that instructs the agent to read `.claude/hook-contexts/writing-commit-messages.md` whenever the writing skill is used. Existing root `AGENTS.md` guidance is retained through an explicit read instruction, because Codex replaces AGENTS files instead of stacking them and resolves no `@path` references inside them.
-- For Pi, nothing beyond the overlay file.
+- `.agents/extensions/commit-message-writer/writing-commit-messages.md`, or an existing overlay under `.pi` or `.claude` at the same subpath: overlay content. Holds the named-value assignments and `## Pre-Step-N` / `## Post-Step-N` sections that the parent skill formally exposes as extension points. The setup skill translates free-form user intent into these formal options.
+- For Codex, a committed root `AGENTS.override.md` section that instructs the agent to read the overlay file whenever the writing skill is used. Existing root `AGENTS.md` guidance is retained through an explicit read instruction, because Codex replaces AGENTS files instead of stacking them and resolves no `@path` references inside them.
+- For Claude Code and Pi, nothing beyond the overlay file.
+
+**Removes from the target project**, after approval: the former overlay file `.claude/hook-contexts/writing-commit-messages.md`, the hook entries in `.claude/settings.json` and `.claude/settings.local.json` whose command reads it, and overlay files under the roots the user did not keep.
 
 ## Tests
 

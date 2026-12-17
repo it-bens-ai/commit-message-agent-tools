@@ -26,7 +26,7 @@ body:
     id: overlay
     attributes:
       label: Overlay file content
-      description: The content of .claude/hook-contexts/writing-commit-messages.md. Remove private content before posting.
+      description: The path and content of the overlay file under .agents, .pi or .claude in extensions/commit-message-writer/. Remove private content before posting.
       render: markdown
     validations:
       required: true

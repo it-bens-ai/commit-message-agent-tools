@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Claude Code hooks in the plugin itself. `hooks/hooks.json` runs `hooks/scripts/inject-overlay.sh` on `PostToolUse` for the `Skill` tool and on `UserPromptSubmit`, so projects no longer carry hook entries in their settings. The script needs `jq` 1.6 or newer.
+
+### Changed
+
+- **Breaking:** the project overlay moved from `.claude/hook-contexts/writing-commit-messages.md` to `<root>/extensions/commit-message-writer/writing-commit-messages.md`, where `<root>` is `.agents`, `.pi` or `.claude`. When overlays exist under more than one root, `.agents` is used before `.pi` and `.pi` before `.claude`, and Claude Code and Pi show a warning naming every overlay path found. The former path is no longer read. Run the setup skill again to move an existing overlay.
+
 ### Fixed
 
 - `gather.sh` no longer adds the whole commit history as a log section when it gathers working-tree changes. Only a commit range gets a log section.
