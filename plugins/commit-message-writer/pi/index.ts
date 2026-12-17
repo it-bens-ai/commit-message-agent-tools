@@ -14,7 +14,9 @@ import type {
 const SKILL_NAME = "writing-commit-messages";
 const SKILL_FILE = fileURLToPath(new URL(`../skills/${SKILL_NAME}/SKILL.md`, import.meta.url));
 const SKILL_FILE_REAL_PATH = realpathSync(SKILL_FILE);
-const OVERLAY_RELATIVE_PATH = path.join(".claude", "hook-contexts", "writing-commit-messages.md");
+// Precedence order: the first root that holds the overlay wins.
+const OVERLAY_ROOTS = [".agents", ".pi", ".claude"] as const;
+const OVERLAY_SUBPATH = path.join("extensions", "commit-message-writer", "writing-commit-messages.md");
 // How pi opens the user message that `/skill:writing-commit-messages` expands into, for example
 // `<skill name="writing-commit-messages" location="/abs/SKILL.md">`; group 1 is the skill file pi loaded.
 const SKILL_BLOCK_START = new RegExp(`^<skill name="${SKILL_NAME}" location="([^"]+)">\n`);
@@ -101,17 +103,20 @@ function doesPathExist(file: string): boolean {
   }
 }
 
+// Only the nearest directory that holds any overlay counts, so a project's overlay hides one further up.
 // The search stops at the project root, the first directory that contains `.git`.
-function findOverlayFile(cwd: string): string | undefined {
+function findOverlayFiles(cwd: string): string[] {
   let directory = path.resolve(cwd);
   for (;;) {
-    const candidate = path.join(directory, OVERLAY_RELATIVE_PATH);
-    if (doesPathExist(candidate)) {
-      return candidate;
+    const found = OVERLAY_ROOTS.map((root) => path.join(directory, root, OVERLAY_SUBPATH)).filter((candidate) =>
+      doesPathExist(candidate),
+    );
+    if (found.length > 0) {
+      return found;
     }
     const parent = path.dirname(directory);
     if (parent === directory || doesPathExist(path.join(directory, ".git"))) {
-      return undefined;
+      return [];
     }
     directory = parent;
   }
@@ -144,10 +149,17 @@ function readOverlay(file: string): string | undefined {
   }
 }
 
-function loadOverlay(cwd: string): string | undefined {
-  const file = findOverlayFile(cwd);
+function loadOverlay(ctx: ExtensionContext): string | undefined {
+  const [file, ...ignored] = findOverlayFiles(ctx.cwd);
   if (file === undefined) {
     return undefined;
+  }
+  // A second overlay is never merged, so the user learns that it has no effect.
+  if (ignored.length > 0) {
+    warn(
+      ctx,
+      `commit-message-writer: project overlays found at ${[file, ...ignored].join(", ")}; using ${file}. Remove the others.`,
+    );
   }
   try {
     return readOverlay(file);
@@ -170,7 +182,7 @@ function onToolResult(event: ToolResultEvent, ctx: ExtensionContext): ToolResult
   // an error result here instead.
   let overlay: string | undefined;
   try {
-    overlay = loadOverlay(ctx.cwd);
+    overlay = loadOverlay(ctx);
   } catch (error) {
     const message = overlayFailureMessage(error);
     warn(ctx, message);
@@ -196,7 +208,7 @@ function onBeforeAgentStart(event: BeforeAgentStartEvent, ctx: ExtensionContext)
   }
   let overlay: string | undefined;
   try {
-    overlay = loadOverlay(ctx.cwd);
+    overlay = loadOverlay(ctx);
   } catch (error) {
     const message = overlayFailureMessage(error);
     warn(ctx, message);
