@@ -18,9 +18,9 @@ On Pi:
 /skill:setting-up-commit-message-writer-extension
 ```
 
-The skill detects the active host and gathers the overlay content in `.agents/extensions/commit-message-writer/writing-commit-messages.md`. When the project already has an overlay under `.pi` or `.claude` at the same subpath, the skill keeps it there. When overlays exist under several roots, the skill lists them, recommends the first in the order `.agents`, `.pi`, `.claude`, and stops without changing a file until the user keeps only one. On Claude Code the `commit-message-writer` plugin's hooks read the file, and the skill checks with `claude plugin list` that the plugin is installed and enabled at 3.0.0 or newer. Codex uses a committed root `AGENTS.override.md` that instructs the agent to read the same file whenever the writing skill is used. On Pi the extension in the `@it-bens-ai/commit-message-agent-tools` package reads the file. The skill checks with `pi --version` that Pi is 1.2.0 or newer and with `pi list` that the package is installed. When a check fails, it tells the user how to fix it and reports the setup as incomplete. On Pi, when the overlay is under `.pi`, it tells the user that Pi asks whether they trust the project.
+The skill detects the active host and gathers the overlay content in `.agents/extensions/commit-message-writer/writing-commit-messages.md`. When the project already has an overlay under `.pi` or `.claude` at the same subpath, the skill keeps it there. When overlays exist under several roots, the skill lists them and recommends the first in the order `.agents`, `.pi`, `.claude`. It then stops without changing a file until the user keeps only one. On Claude Code the `commit-message-writer` plugin's hooks read the file. The skill checks with `claude plugin list` that the plugin is installed and enabled at 3.0.0 or newer. Codex uses a committed root `AGENTS.override.md` that instructs the agent to read the same file whenever the writing skill is used. On Pi the extension in the `@it-bens-ai/commit-message-agent-tools` package reads the file. The skill checks with `pi --version` that Pi is 1.2.0 or newer and with `pi list` that the package is installed. When a check fails, it tells the user how to fix it and reports the setup as incomplete. On Pi, when the overlay is under `.pi`, it tells the user that Pi asks whether they trust the project.
 
-A project set up before 3.0.0 has its overlay at `.claude/hook-contexts/writing-commit-messages.md` and hook entries in `.claude/settings.json` or `.claude/settings.local.json`. No host reads that path any more. Run the skill again: it offers the former content as the starting point for the overlay at the new path, deletes the former file, and removes the former hook entries after you approve the plan.
+A project set up before 3.0.0 has its overlay at `.claude/hook-contexts/writing-commit-messages.md` and hook entries in `.claude/settings.json` or `.claude/settings.local.json`. No host reads that path any more. Run the skill again. It offers the former content as the starting point for the overlay at the new path. After you approve the plan, it deletes the former file and removes the former hook entries.
 
 ## Skills
 
@@ -37,7 +37,7 @@ A project set up before 3.0.0 has its overlay at `.claude/hook-contexts/writing-
 
 ## Tests
 
-No automated tests cover the setup skill. To validate a change by hand, run the skill again on a project it already configured, with the same input. The second run must change nothing. Then inspect the project's `.claude/settings.json` (or `.claude/settings.local.json`) and the overlay file.
+No automated tests cover the setup skill. To validate a change by hand, run the skill again on a project it already configured, with the same input. The second run must change nothing. Then inspect the overlay file and, for Codex, the root `AGENTS.override.md`. After a migration, check that `.claude/hook-contexts/writing-commit-messages.md` is gone and that no hook entry in `.claude/settings.json` or `.claude/settings.local.json` reads it.
 
 ## License
 
