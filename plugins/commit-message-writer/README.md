@@ -40,7 +40,13 @@ Use the companion plugin `commit-message-writer-extension-setup` to provision an
 
 ### Overlay location
 
-The setup skill writes the overlay under `.agents`. When overlays exist under more than one root, the one under `.agents` is used before `.pi`, and `.pi` before `.claude`. Claude Code and Pi then show a warning that names every overlay path found. On Codex the agent reads the path that the root `AGENTS.override.md` names. The former path `.claude/hook-contexts/writing-commit-messages.md` is not read.
+The setup skill writes the overlay under `.agents`. When overlays exist under more than one root, the one under `.agents` is used before `.pi`, and `.pi` before `.claude`. Claude Code and Pi then show a warning that names every overlay path found. The former path `.claude/hook-contexts/writing-commit-messages.md` is not read.
+
+The Claude Code hook looks for the overlay only in `CLAUDE_PROJECT_DIR`. Pi also searches the parent directories up to the git root, so the two hosts can use different overlays.
+
+Codex reads the overlay path that the root `AGENTS.override.md` names and does not warn about several overlays. After you move the overlay to another root, run the setup skill again so the override names the new path.
+
+Pi treats `.pi/extensions/` in its working directory as a project resource that needs trust. In interactive mode, an overlay under `.pi` makes Pi ask whether you trust the project. Pi does not ask when a saved decision, an extension, a command-line option, or a `defaultProjectTrust` other than `ask` decides it. Print, JSON, and RPC modes do not ask. Trust does not change which overlay the package's extension reads.
 
 ## Recognized Named Values
 
