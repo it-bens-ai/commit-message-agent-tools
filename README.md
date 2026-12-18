@@ -20,6 +20,8 @@ The [`commit-message-writer`](./plugins/commit-message-writer/) plugin writes an
 | [`commit-message-writer`](./plugins/commit-message-writer/) | `writing-commit-messages` | The Pi extension that delivers the overlay on Pi |
 | [`commit-message-writer-extension-setup`](./plugins/commit-message-writer-extension-setup/) | `setting-up-commit-message-writer-extension` | Writes the overlay into your project, plus project hooks on Claude Code and a root `AGENTS.override.md` on Codex |
 
+Neither plugin ships agents, MCP servers, slash commands, or hooks.
+
 ## Requirements
 
 - `git`, and `bash` 4 or newer first on the `PATH`. The writer's gather script uses `mapfile`, which the `/bin/bash` 3.2 shipped with macOS lacks.
