@@ -11,7 +11,7 @@
 
 A marketplace repository for a commit-message skill that AI coding agents run, and for the skill that adapts it to a project.
 
-The [`commit-message-writer`](./plugins/commit-message-writer/) plugin writes and validates Conventional Commit messages from staged changes, a branch, or a single commit. The [`commit-message-writer-extension-setup`](./plugins/commit-message-writer-extension-setup/) plugin writes a project overlay, `.claude/hook-contexts/writing-commit-messages.md`, that changes the writer's defaults and adds project steps. Each host delivers that overlay to the writer in its own way. Both plugins moved here from `it-bens/ai-tools` in version 2.0.0.
+The [`commit-message-writer`](./plugins/commit-message-writer/) plugin writes and validates Conventional Commit messages from staged changes, a branch, or a single commit. The [`commit-message-writer-extension-setup`](./plugins/commit-message-writer-extension-setup/) plugin writes a project [overlay](./plugins/commit-message-writer/README.md#authoring-overlays) that adapts the writer to your project.
 
 ## Components
 
@@ -24,7 +24,7 @@ The [`commit-message-writer`](./plugins/commit-message-writer/) plugin writes an
 
 - `git`, and `bash` 4 or newer first on the `PATH`. The writer's gather script uses `mapfile`, which the `/bin/bash` 3.2 shipped with macOS lacks.
 - Claude Code only: `jq` 1.6 or newer, which the project hooks written by the setup skill run.
-- Pi only: Node.js 22.19 or newer and Pi 1.2.0 or newer. The writer's [Pi](./plugins/commit-message-writer/README.md#pi) section covers the tested versions.
+- Pi only: Node.js 22.19 or newer and Pi 1.2.0 or newer. The writer's README section [Supported versions](./plugins/commit-message-writer/README.md#supported-versions) explains the Pi floor.
 
 ## Install
 
