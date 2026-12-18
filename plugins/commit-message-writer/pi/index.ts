@@ -154,7 +154,7 @@ function loadOverlay(ctx: ExtensionContext): string | undefined {
   if (file === undefined) {
     return undefined;
   }
-  // A second overlay is never merged, so the user learns that it has no effect.
+  // The other overlays are never merged; the warning tells the user they have no effect.
   if (ignored.length > 0) {
     warn(
       ctx,

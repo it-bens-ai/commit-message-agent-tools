@@ -21,14 +21,15 @@ esac
 # Only Claude Code sets CLAUDE_PROJECT_DIR. Another host that runs this plugin's
 # hooks gets no output.
 [[ -n "${CLAUDE_PROJECT_DIR:-}" ]] || exit 0
+command -v jq >/dev/null || fail "jq not found on PATH; install jq 1.6 or newer"
 
 INPUT=$(cat)
 if [[ "${MODE}" == "post-tool-use" ]]; then
-    MATCHED=$(jq -r --arg skill "${SKILL}" '.tool_input.skill == $skill' <<<"${INPUT}" 2>/dev/null) ||
+    MATCHED=$(jq -r --arg skill "${SKILL}" '.tool_input.skill == $skill' <<<"${INPUT}") ||
         fail "stdin is not valid JSON"
 else
     # The prompt is the command alone or the command followed by whitespace and arguments.
-    MATCHED=$(jq -r --arg skill "${SKILL}" '(.prompt // "") | test("^/" + $skill + "(\\s|$)")' <<<"${INPUT}" 2>/dev/null) ||
+    MATCHED=$(jq -r --arg skill "${SKILL}" '(.prompt // "") | test("^/" + $skill + "(\\s|$)")' <<<"${INPUT}") ||
         fail "stdin is not valid JSON"
 fi
 [[ "${MATCHED}" == "true" ]] || exit 0

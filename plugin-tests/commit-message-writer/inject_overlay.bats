@@ -147,6 +147,18 @@ run_inject() {
     assert_equal "$(jq -r .hookSpecificOutput.additionalContext <<<"${output}")" "commit-message-writer: the project overlay ${file} could not be read: it is a symbolic link whose target does not exist"
 }
 
+@test "inject-overlay.sh: an overlay without read permission sends the model the path and the reason" {
+    [[ "${EUID}" -ne 0 ]] || skip "root reads files without read permission"
+    local file
+    file=$(write_overlay .agents "overlay")
+    chmod 000 "${file}"
+
+    run_inject post-tool-use "${SKILL_INPUT}"
+
+    assert_success
+    assert_equal "$(jq -r .hookSpecificOutput.additionalContext <<<"${output}")" "commit-message-writer: the project overlay ${file} could not be read: permission denied"
+}
+
 @test "inject-overlay.sh: an unusable overlay under .agents is reported even when .claude holds a readable one" {
     local agents="${PROJECT}/.agents/${OVERLAY_SUBPATH}" claude
     mkdir -p "${agents}"
