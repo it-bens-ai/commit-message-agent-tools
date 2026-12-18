@@ -6,7 +6,7 @@
   | `README.md` | Pitch, component list, requirements, install commands per host, documentation index | Root README | enforced |
   | `docs/development.md` | Host manifests and `package.json` `files`/`pi` fields, repository layout, test commands, CI, local validation | Reference guide, one `##` section per topic | enforced |
   | `docs/releasing.md` | Version bumps, pre-release checklist, npm publishing | Reference guide, one `##` section per topic | enforced |
-  | `plugins/commit-message-writer/README.md`, `plugins/commit-message-writer-extension-setup/README.md` | One plugin's purpose, skills and their behavior, extension contract, recognized named values, pi delivery and supported versions | Module README | enforced |
+  | `plugins/commit-message-writer/README.md`, `plugins/commit-message-writer-extension-setup/README.md` | One plugin's purpose, skills and their behavior, extension contract, recognized named values, overlay location, Claude Code hook delivery, pi delivery and supported versions | Module README | enforced |
   | `AGENTS.md`, `plugins/commit-message-writer/AGENTS.md`, `plugins/commit-message-writer-extension-setup/AGENTS.md` | Pointers into the surfaces above; no facts of their own | LLM pointer file | enforced |
   | `plugins/commit-message-writer/CHANGELOG.md`, `plugins/commit-message-writer-extension-setup/CHANGELOG.md` | Released changes per plugin | Keep a Changelog | exempt: each release entry restates the change it ships |
 - `docs.pointer_file` = `AGENTS.md`
