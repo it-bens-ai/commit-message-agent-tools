@@ -7,7 +7,7 @@
     "email": "martin.bens@it-bens.de"
   },
   "license": "MIT",
-  "keywords": ["commit-messages", "setup", "hooks", "extension", "skill"],
+  "keywords": ["commit-messages", "setup", "extension", "skill"],
   "skills": "./skills/",
   "interface": {
     "displayName": "Commit Message Writer Extension Setup",
@@ -15,7 +15,7 @@
     "longDescription": "Adds a setup skill that provisions project-specific named values and workflow-position instructions for commit-message-writer.",
     "developerName": "Martin Bens",
     "category": "Development",
-    "capabilities": ["Skill", "Hooks", "Project Setup"],
+    "capabilities": ["Skill", "Project Setup"],
     "defaultPrompt": ["Set up the commit-message-writer extension for this project."]
   }
 }
