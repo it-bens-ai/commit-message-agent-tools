@@ -12,7 +12,7 @@
 - `code.footgun_additions` =
   | Trap | Do instead |
   |---|---|
-  | pi discards a `tool_result` or `before_agent_start` handler's result when the handler throws | Catch the failure inside the handler, warn the user, and return the error text as the result, as `onToolResult` and `onBeforeAgentStart` in `plugins/commit-message-writer/pi/index.ts` do |
+  | pi discards a `tool_result` or `before_agent_start` handler's result when the handler throws | Catch every failure inside the handler, warn the user, and return the error text as the result |
   | A `tool_result` handler result that sets `content` alone makes pi drop the read tool's `structuredContent` | Return `structuredContent: event.structuredContent` next to the replaced `content` |
 - `comments.preserve_patterns` =
   - `// eslint-disable-next-line <rule> -- <reason>`
@@ -28,10 +28,9 @@
   | `docs/development.md` | Host manifests and `package.json` `files`/`pi` fields, repository layout, test commands, CI, local validation | Reference guide, one `##` section per topic | enforced |
   | `docs/releasing.md` | Version bumps, pre-release checklist, npm publishing | Reference guide, one `##` section per topic | enforced |
   | `plugins/commit-message-writer/README.md`, `plugins/commit-message-writer-extension-setup/README.md` | One plugin's purpose, skills and their behavior, extension contract, recognized named values, pi delivery and supported versions | Module README | enforced |
-  | `AGENTS.md` | Routing table into the surfaces above, and the repository working rules under §Rules | LLM pointer file | enforced |
-  | `plugins/commit-message-writer/AGENTS.md`, `plugins/commit-message-writer-extension-setup/AGENTS.md` | Plugin file structure and navigation tables; pointers into the plugin README | LLM pointer file | enforced |
+  | `AGENTS.md`, `plugins/commit-message-writer/AGENTS.md`, `plugins/commit-message-writer-extension-setup/AGENTS.md` | Pointers into the surfaces above; no facts of their own | LLM pointer file | enforced |
   | `plugins/commit-message-writer/CHANGELOG.md`, `plugins/commit-message-writer-extension-setup/CHANGELOG.md` | Released changes per plugin | Keep a Changelog | exempt: each release entry restates the change it ships |
 
 ## Post-Step-4
 
-When the edit changes the overlay path `.claude/hook-contexts/writing-commit-messages.md` or its lookup, or `package.json` `files` or `pi`, apply the matching rule in `AGENTS.md` §Rules in the same change. When the edit changes the tmpfile prefix `/tmp/commit-msg.`, change it in `gather.sh`, `cleanup.sh`, `test_helper.bash`, `gather.bats`, and `cleanup.bats` in the same edit.
+When the edit changes the overlay path `.claude/hook-contexts/writing-commit-messages.md` or its lookup, search the repository for the path and update, in the same change, every hit the edit makes untrue: `plugins/commit-message-writer-extension-setup/skills/setting-up-commit-message-writer-extension/SKILL.md` and the hook commands it writes, `plugins/commit-message-writer/pi/index.ts`, `plugin-tests/commit-message-writer/pi/index.test.ts`, `plugin-tests/commit-message-writer/pi_e2e.bats`, and the documentation surfaces that name it. When the edit changes `package.json` `files` or `pi`, update `docs/development.md` §Hosts in the same change. When the edit changes the tmpfile prefix `/tmp/commit-msg.`, change it in `gather.sh`, `cleanup.sh`, `gather.bats`, and `cleanup.bats` in the same edit.

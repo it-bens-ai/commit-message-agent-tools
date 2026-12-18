@@ -7,8 +7,7 @@
   | `docs/development.md` | Host manifests and `package.json` `files`/`pi` fields, repository layout, test commands, CI, local validation | Reference guide, one `##` section per topic | enforced |
   | `docs/releasing.md` | Version bumps, pre-release checklist, npm publishing | Reference guide, one `##` section per topic | enforced |
   | `plugins/commit-message-writer/README.md`, `plugins/commit-message-writer-extension-setup/README.md` | One plugin's purpose, skills and their behavior, extension contract, recognized named values, pi delivery and supported versions | Module README | enforced |
-  | `AGENTS.md` | Routing table into the surfaces above, and the repository working rules under §Rules | LLM pointer file | enforced |
-  | `plugins/commit-message-writer/AGENTS.md`, `plugins/commit-message-writer-extension-setup/AGENTS.md` | Plugin file structure and navigation tables; pointers into the plugin README | LLM pointer file | enforced |
+  | `AGENTS.md`, `plugins/commit-message-writer/AGENTS.md`, `plugins/commit-message-writer-extension-setup/AGENTS.md` | Pointers into the surfaces above; no facts of their own | LLM pointer file | enforced |
   | `plugins/commit-message-writer/CHANGELOG.md`, `plugins/commit-message-writer-extension-setup/CHANGELOG.md` | Released changes per plugin | Keep a Changelog | exempt: each release entry restates the change it ships |
 - `docs.pointer_file` = `AGENTS.md`
 - `docs.jargon_home` = `plugins/commit-message-writer/README.md`

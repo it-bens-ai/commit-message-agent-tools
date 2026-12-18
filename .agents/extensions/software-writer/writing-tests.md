@@ -10,9 +10,9 @@
   - `makeTemporaryDirectory(t)` in `plugin-tests/commit-message-writer/pi/temporary-directory.ts`: a temporary directory removed after the test.
   - `registerOnFakePi(extension)` in `plugin-tests/commit-message-writer/pi/fake-pi.ts`: records the extension's event handlers.
   - `createReadTool(cwd)` from `@earendil-works/pi-coding-agent`: real read results for `tool_result` events.
-  - `setup_test_repo`, `cleanup_test_repo`, `GATHER_SH`, `CLEANUP_SH` in `plugin-tests/commit-message-writer/test_helper.bash`.
+  - `setup_test_repo`, `GATHER_SH`, `CLEANUP_SH` in `plugin-tests/commit-message-writer/test_helper.bash`.
   - `plugin-tests/commit-message-writer/fixtures/pi/driver.ts`: the scripted offline model for `plugin-tests/commit-message-writer/pi_e2e.bats`.
-- `tests.parallelism` = `node --test` runs each test file in its own process and runs several files concurrently; tests inside one file run sequentially. BATS runs files and tests serially. `setup_file` in `plugin-tests/commit-message-writer/pi_e2e.bats` runs its four pi scenarios as concurrent background jobs, each with its own run directory and `PI_CODING_AGENT_DIR`.
+- `tests.parallelism` = `node --test` runs each test file in its own process and runs several files concurrently. `setup_file` in `plugin-tests/commit-message-writer/pi_e2e.bats` runs its four pi scenarios as concurrent background jobs, each with its own run directory and `PI_CODING_AGENT_DIR`.
 
 ## Post-Step-6
 
