@@ -79,10 +79,7 @@ jobs:
           shellcheck --version
 
       - name: ShellCheck
-        run: |
-          find plugins plugin-tests .github/scripts -type f \
-            \( -name '*.sh' -o -name '*.bats' -o -name '*.bash' \) \
-            -exec shellcheck --shell=bash --format=gcc {} +
+        run: .github/scripts/shellcheck.sh
 
       - name: BATS
         run: bats -r plugin-tests/

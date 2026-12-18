@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths:
+    paths: &ci-paths
       - 'plugins/**'
       - 'plugin-tests/**'
       - '.shellcheckrc'
@@ -16,18 +16,7 @@ on:
       - 'tsconfig.json'
       - 'eslint.config.mjs'
   pull_request:
-    paths:
-      - 'plugins/**'
-      - 'plugin-tests/**'
-      - '.shellcheckrc'
-      - '.gitignore'
-      - '.github/workflows/ci.yml'
-      - '.github/workflows/npm-publish.yml'
-      - '.github/scripts/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'tsconfig.json'
-      - 'eslint.config.mjs'
+    paths: *ci-paths
 
 jobs:
   bash:
@@ -96,10 +85,7 @@ jobs:
           shellcheck --version
 
       - name: ShellCheck
-        run: |
-          find plugins plugin-tests .github/scripts -type f \
-            \( -name '*.sh' -o -name '*.bats' -o -name '*.bash' \) \
-            -exec shellcheck --shell=bash --format=gcc {} +
+        run: .github/scripts/shellcheck.sh
 
       - name: Setup BATS
         uses: bats-core/bats-action@3566550e0f594451ac0f58fcbfdeca93aa29a45e # 4.1.0

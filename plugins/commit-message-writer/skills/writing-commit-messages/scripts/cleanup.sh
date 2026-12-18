@@ -8,16 +8,17 @@ if [[ "$#" -ne 1 ]]; then
 fi
 
 TMPFILE="$1"
+PREFIX=/tmp/commit-msg.
 
 case "${TMPFILE}" in
-    /tmp/commit-msg.*) ;;
+    "${PREFIX}"*) ;;
     *)
-        printf 'cleanup.sh: refusing path outside /tmp/commit-msg.*: %s\n' "${TMPFILE}" >&2
+        printf 'cleanup.sh: refusing path outside %s*: %s\n' "${PREFIX}" "${TMPFILE}" >&2
         exit 2
         ;;
 esac
 
-SUFFIX="${TMPFILE#/tmp/commit-msg.}"
+SUFFIX="${TMPFILE#"${PREFIX}"}"
 if [[ -z "${SUFFIX}" || "${SUFFIX}" == */* ]]; then
     printf 'cleanup.sh: refusing invalid tmpfile path: %s\n' "${TMPFILE}" >&2
     exit 2

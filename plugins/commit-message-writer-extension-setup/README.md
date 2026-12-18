@@ -2,7 +2,7 @@
 
 One-time setup skill that wires up a project to extend the `commit-message-writer:writing-commit-messages` skill in Claude Code, Codex, or Pi. It provisions a shared overlay content file and the host-specific project configuration that exposes it to the agent.
 
-The plugin name and the skill name are intentionally long so neither activates by accident; invoke the skill explicitly when you want to set the extension up in a project.
+The plugin name and the skill name are long on purpose, so neither activates by accident. Invoke the skill explicitly to set the extension up in a project.
 
 ## Quick Start
 
@@ -33,6 +33,10 @@ The skill detects the active host and gathers the overlay content in `.claude/ho
   - `UserPromptSubmit`, gated on a prompt that begins with `/commit-message-writer:writing-commit-messages`.
 - For Codex, a committed root `AGENTS.override.md` section that instructs the agent to read `.claude/hook-contexts/writing-commit-messages.md` whenever the writing skill is used. Existing root `AGENTS.md` guidance is retained through an explicit read instruction, because Codex replaces AGENTS files instead of stacking them and resolves no `@path` references inside them.
 - For Pi, nothing beyond the overlay file.
+
+## Tests
+
+No automated tests cover the setup skill. To validate a change by hand, run the skill again on a project it already configured, with the same input. The second run must change nothing. Then inspect the project's `.claude/settings.json` (or `.claude/settings.local.json`) and the overlay file.
 
 ## License
 

@@ -6,10 +6,15 @@ load test_helper
 
 setup() {
     setup_test_repo
+    OWN_TMPFILES=()
 }
 
 teardown() {
-    cleanup_test_repo
+    cleanup_gather_tmpfile
+    local tmpfile
+    for tmpfile in ${OWN_TMPFILES[@]+"${OWN_TMPFILES[@]}"}; do
+        "$CLEANUP_SH" "$tmpfile"
+    done
 }
 
 @test "gather.sh: rejects invocation outside a git repository" {
@@ -50,6 +55,17 @@ teardown() {
     [[ "$output" == *"DIFF_FILE a.txt"* ]]
 }
 
+@test "gather.sh: omits the log section for a staged change" {
+    cd "$TEST_REPO"
+    echo "hello" > a.txt
+    git add a.txt
+
+    run "$GATHER_SH" --cached
+
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"SECTION log"* ]]
+}
+
 @test "gather.sh: falls back to the working-tree diff when no range argument is given" {
     cd "$TEST_REPO"
     echo "hello" > a.txt && git add a.txt && git commit -q -m "add a"
@@ -62,7 +78,18 @@ teardown() {
     [[ "$output" == *"DIFF_FILE a.txt"* ]]
 }
 
-@test "gather.sh: includes a log section for a range expression spanning commits" {
+@test "gather.sh: omits the log section for a working-tree change" {
+    cd "$TEST_REPO"
+    echo "hello" > a.txt && git add a.txt && git commit -q -m "add a"
+    echo "world" >> a.txt
+
+    run "$GATHER_SH"
+
+    [ "$status" -eq 0 ]
+    [[ "$output" != *"SECTION log"* ]]
+}
+
+@test "gather.sh: logs only the commits inside a range expression" {
     cd "$TEST_REPO"
     echo "a" > a.txt && git add a.txt && git commit -q -m "add a"
     echo "b" > b.txt && git add b.txt && git commit -q -m "add b"
@@ -70,31 +97,48 @@ teardown() {
     run "$GATHER_SH" HEAD~1..HEAD
 
     [ "$status" -eq 0 ]
-    [[ "$output" == *"SECTION log"* ]]
+    local log
+    log="$(toc_lines SECTION log)"
+    [[ "$log" == *"add b"* ]]
+    [[ "$log" != *"add a"* ]]
+    [[ "$log" != *"initial"* ]]
+}
+
+@test "gather.sh: points each DIFF_FILE range at the diff of that file" {
+    cd "$TEST_REPO"
+    echo "a" > a.txt && echo "b" > b.txt && git add a.txt b.txt && git commit -q -m "add a and b"
+    git mv a.txt renamed.txt
+    echo "more" >> b.txt
+    git add b.txt
+
+    run "$GATHER_SH" --cached
+
+    [ "$status" -eq 0 ]
+    local first_line
+    first_line="$(toc_lines DIFF_FILE renamed.txt | head -n 1)"
+    [ "$first_line" = "diff --git a/a.txt b/renamed.txt" ]
+    first_line="$(toc_lines DIFF_FILE b.txt | head -n 1)"
+    [ "$first_line" = "diff --git a/b.txt b/b.txt" ]
 }
 
 @test "gather.sh: handles a rewrite-mode range against a root commit" {
-    local repo
-    repo="$(mktemp -d)"
-    git -C "$repo" init -q
+    local repo="${BATS_TEST_TMPDIR}/root-repo"
+    git init -q "$repo"
     git -C "$repo" config user.email "test@example.com"
     git -C "$repo" config user.name "Test"
     cd "$repo"
     echo "hello" > a.txt
     git add a.txt
     git commit -q -m "root content"
-    ROOT_SHA="$(git rev-parse HEAD)"
+    local root_sha
+    root_sha="$(git rev-parse HEAD)"
 
-    run "$GATHER_SH" "${ROOT_SHA}^..${ROOT_SHA}"
-    local rc="$status"
-    local out="$output"
+    run "$GATHER_SH" "${root_sha}^..${root_sha}"
 
-    rm -rf "$repo"
-
-    [ "$rc" -eq 0 ]
-    [[ "$out" == *"TMPFILE=/tmp/commit-msg."* ]]
-    [[ "$out" == *"DIFF_FILE a.txt"* ]]
-    [[ "$out" == *"SECTION log"* ]]
+    [ "$status" -eq 0 ]
+    [[ "$output" == *"TMPFILE=/tmp/commit-msg."* ]]
+    [[ "$output" == *"DIFF_FILE a.txt"* ]]
+    [[ "$output" == *"SECTION log"* ]]
 }
 
 # Regression guard: a rewrite range "<sha>^..<sha>" whose <sha> does not resolve
@@ -111,9 +155,8 @@ teardown() {
     [[ "$output" != *"4b825dc6"* ]]
 }
 
-# Regression guard: tmpfile prefix must stay commit-msg.XXXXXX. A prior port
-# from cc-port used cc-port-commit.XXXXXX; this test prevents accidental
-# revert when the script is re-touched.
+# Regression guard: cleanup.sh deletes only files named /tmp/commit-msg.*, so the
+# tmpfile gather.sh creates must keep that prefix.
 @test "gather.sh: writes its tmpfile with the commit-msg.XXXXXX prefix" {
     cd "$TEST_REPO"
     echo "hello" > a.txt && git add a.txt
@@ -122,4 +165,36 @@ teardown() {
 
     [ "$status" -eq 0 ]
     [[ "$output" =~ TMPFILE=/tmp/commit-msg\.[A-Za-z0-9]+ ]]
+    [ -f "$(gather_tmpfile)" ]
+}
+
+@test "gather.sh: deletes the user's commit-message tmpfiles older than six hours" {
+    local stale fresh
+    stale="$(mktemp /tmp/commit-msg.XXXXXX)"
+    fresh="$(mktemp /tmp/commit-msg.XXXXXX)"
+    OWN_TMPFILES+=("$stale" "$fresh")
+    touch -t 202001010000 "$stale"
+    cd "$TEST_REPO"
+    echo "hello" > a.txt && git add a.txt
+
+    run "$GATHER_SH" --cached
+
+    [ "$status" -eq 0 ]
+    [ ! -e "$stale" ]
+    [ -f "$fresh" ]
+}
+
+@test "gather.sh: pairs DIFF_FILE ranges with files after a type change" {
+    cd "$TEST_REPO"
+    echo "x" > entry && echo "y" > m.sh && git add entry m.sh && git commit -q -m "add files"
+    rm entry && ln -s m.sh entry
+    echo "z" >> m.sh
+    git add -A
+
+    run "$GATHER_SH" --cached
+
+    [ "$status" -eq 0 ]
+    local first_line
+    first_line="$(toc_lines DIFF_FILE m.sh | head -n 1)"
+    [ "$first_line" = "diff --git a/m.sh b/m.sh" ]
 }

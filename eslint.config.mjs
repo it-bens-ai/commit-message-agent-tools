@@ -9,13 +9,14 @@ import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 
+const NATURAL_ASC_OPTIONS = { order: 'asc', type: 'natural' };
+const NATURAL_ASC = ['error', NATURAL_ASC_OPTIONS];
+
 export default defineConfig(
-  // Global ignores
   {
     ignores: ['.bats/**', 'eslint.config.mjs'],
   },
 
-  // Base JavaScript and TypeScript strict configuration
   eslint.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
@@ -41,7 +42,6 @@ export default defineConfig(
       unicorn,
     },
     rules: {
-      // TypeScript-ESLint strict rules
       '@typescript-eslint/explicit-function-return-type': [
         'error',
         {
@@ -81,7 +81,7 @@ export default defineConfig(
         },
         {
           selector: 'property',
-          format: null, // Allow any format for object properties
+          format: null,
         },
         {
           selector: 'objectLiteralProperty',
@@ -97,7 +97,6 @@ export default defineConfig(
         },
       ],
 
-      // Unicorn recommended rules
       ...unicorn.configs.recommended.rules,
       'unicorn/name-replacements': [
         'error',
@@ -120,75 +119,31 @@ export default defineConfig(
         },
       ],
 
-      // SonarJS recommended rules
       ...sonarjs.configs.recommended.rules,
 
-      // Perfectionist sorting rules
       'perfectionist/sort-imports': [
         'error',
         {
-          type: 'natural',
-          order: 'asc',
+          ...NATURAL_ASC_OPTIONS,
           groups: ['builtin', 'external', 'internal', ['parent', 'sibling', 'index'], 'type', 'unknown'],
           newlinesBetween: 0,
         },
       ],
-      'perfectionist/sort-named-imports': [
-        'error',
-        {
-          type: 'natural',
-          order: 'asc',
-        },
-      ],
-      'perfectionist/sort-exports': [
-        'error',
-        {
-          type: 'natural',
-          order: 'asc',
-        },
-      ],
-      'perfectionist/sort-interfaces': [
-        'error',
-        {
-          type: 'natural',
-          order: 'asc',
-        },
-      ],
-      'perfectionist/sort-object-types': [
-        'error',
-        {
-          type: 'natural',
-          order: 'asc',
-        },
-      ],
-      'perfectionist/sort-objects': [
-        'error',
-        {
-          type: 'natural',
-          order: 'asc',
-          partitionByComment: true,
-        },
-      ],
-      'perfectionist/sort-enums': [
-        'error',
-        {
-          type: 'natural',
-          order: 'asc',
-        },
-      ],
+      'perfectionist/sort-named-imports': NATURAL_ASC,
+      'perfectionist/sort-exports': NATURAL_ASC,
+      'perfectionist/sort-interfaces': NATURAL_ASC,
+      'perfectionist/sort-object-types': NATURAL_ASC,
+      'perfectionist/sort-objects': ['error', { ...NATURAL_ASC_OPTIONS, partitionByComment: true }],
+      'perfectionist/sort-enums': NATURAL_ASC,
 
-      // Promise plugin rules
       ...promisePlugin.configs.recommended.rules,
 
-      // Regexp plugin rules
       ...regexpPlugin.configs.recommended.rules,
 
-      // Node.js rules
       ...nodePlugin.configs['flat/recommended-module'].rules,
       'n/no-missing-import': 'off', // TypeScript resolves imports, including the .ts extensions
-      'n/require-child-process-timeout': 'error', // Every child process call carries a timeout so a hang fails instead of blocking
+      'n/require-child-process-timeout': 'error', // A hung child process fails the run instead of blocking it
 
-      // General strict rules
       'no-console': 'error',
       'prefer-const': 'error',
       'no-var': 'error',
@@ -217,7 +172,6 @@ export default defineConfig(
     },
   },
 
-  // Test files and fixtures
   {
     files: ['plugin-tests/**/*.ts'],
     rules: {
@@ -230,7 +184,7 @@ export default defineConfig(
       '@typescript-eslint/no-non-null-assertion': 'off',
       'n/no-unpublished-import': 'off', // Tests and fixtures import devDependencies
       'sonarjs/no-duplicate-string': 'off',
-      'unicorn/import-style': 'off', // Allow namespace imports for Node.js built-ins
+      'unicorn/import-style': 'off',
     },
   },
 );

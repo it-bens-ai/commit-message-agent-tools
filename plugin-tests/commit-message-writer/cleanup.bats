@@ -12,8 +12,8 @@ setup() {
 }
 
 teardown() {
-    rm -f -- "${TMPFILE}" "${OUTSIDE_FILE}" "${SYMLINK_TARGET}"
-    rm -rf -- "${NESTED_DIR}"
+    rm -f -- "${OUTSIDE_FILE}" "${SYMLINK_TARGET}"
+    rm -rf -- "${TMPFILE}" "${NESTED_DIR}"
 }
 
 @test "cleanup.sh: deletes an owned regular commit-message tmpfile" {
@@ -53,6 +53,13 @@ teardown() {
     [ -f "${nested_file}" ]
 }
 
+@test "cleanup.sh: rejects the bare commit-message tmpfile prefix" {
+    run "${CLEANUP_SH}" "/tmp/commit-msg."
+
+    [ "${status}" -eq 2 ]
+    [[ "${output}" == *"refusing invalid tmpfile path"* ]]
+}
+
 @test "cleanup.sh: rejects symlinks without deleting their target" {
     rm -f -- "${TMPFILE}"
     printf '%s\n' 'keep' > "${SYMLINK_TARGET}"
@@ -75,8 +82,6 @@ teardown() {
     [ "${status}" -eq 2 ]
     [[ "${output}" == *"refusing non-regular, symlinked, or unowned tmpfile"* ]]
     [ -d "${TMPFILE}" ]
-
-    rmdir -- "${TMPFILE}"
 }
 
 @test "cleanup.sh: rejects extra arguments without deleting the tmpfile" {

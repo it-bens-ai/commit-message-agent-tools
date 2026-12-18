@@ -1,8 +1,5 @@
 #!/bin/bash
-# Setup BATS (Bash Automated Testing System) for shell script testing
-# ===================================================================
-# Installs BATS and helper libraries to .bats/ directory.
-# Run this once before running tests locally.
+# Usage: docs/development.md §Testing.
 
 set -euo pipefail
 
@@ -16,7 +13,6 @@ BATS_ASSERT_VERSION="2.2.4"
 
 echo "Installing BATS testing framework..."
 
-# Clean existing installation
 if [[ -d "$BATS_DIR" ]]; then
     echo "Removing existing .bats/ directory..."
     rm -rf "$BATS_DIR"

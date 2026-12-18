@@ -12,8 +12,14 @@ fi
 
 # Reads one manifest's version string. `jq -e` fails on a missing field, which
 # it would otherwise print as `null`; an empty string still passes that test, so
-# it is refused here too. Either failure names the file and exits.
-# Args: $1=manifest path relative to the repository root, $2=jq path to the field
+# it is refused here too.
+# Globals:
+#   repo_root
+# Arguments:
+#   $1: manifest path relative to the repository root
+#   $2: jq path to the version field
+# Outputs:
+#   The version on stdout; on failure a message naming the file on stderr, then exit 1.
 manifest_version() {
     local file="$1" query="$2" version
     if ! version=$(jq -er "${query}" "${repo_root}/${file}"); then
@@ -27,9 +33,13 @@ manifest_version() {
     printf '%s\n' "${version}"
 }
 
-# Reads the `version:` line of a SKILL.md's leading frontmatter block. A file
-# without one is refused, naming the file.
-# Args: $1=SKILL.md path relative to the repository root
+# Reads the `version:` line of a SKILL.md's leading frontmatter block.
+# Globals:
+#   repo_root
+# Arguments:
+#   $1: SKILL.md path relative to the repository root
+# Outputs:
+#   The version on stdout; on failure a message naming the file on stderr, then exit 1.
 skill_version() {
     local file="$1" version
     version=$(awk 'NR == 1 && $0 != "---" { exit } NR > 1 && $0 == "---" { exit } NR > 1 && /^version: / { sub(/^version: /, ""); print; exit }' \
@@ -53,10 +63,10 @@ for plugin in commit-message-writer commit-message-writer-extension-setup; do
         "${claude_manifest}=$(manifest_version "${claude_manifest}" '.version')"
         "${codex_manifest}=${codex_version%%+*}"
     )
-done
-for skill in plugins/commit-message-writer/skills/writing-commit-messages/SKILL.md \
-    plugins/commit-message-writer-extension-setup/skills/setting-up-commit-message-writer-extension/SKILL.md; do
-    entries+=("${skill}=$(skill_version "${skill}")")
+    for skill in "${repo_root}/plugins/${plugin}"/skills/*/SKILL.md; do
+        skill="${skill#"${repo_root}/"}"
+        entries+=("${skill}=$(skill_version "${skill}")")
+    done
 done
 
 problems=()

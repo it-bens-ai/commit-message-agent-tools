@@ -1,37 +1,15 @@
-Read `README.md` in this directory first.
+# commit-message-writer-extension-setup: agent notes
 
-## Directory & File Structure
+## Before editing
 
-```
-plugins/commit-message-writer-extension-setup/
-├── .codex-plugin/plugin.json
-├── .claude-plugin/plugin.json
-├── AGENTS.md
-├── CHANGELOG.md
-├── README.md
-└── skills/
-    └── setting-up-commit-message-writer-extension/
-        └── SKILL.md
-```
+- The overlay path is shared with the writer's Pi extension; a change touches both plugins (../../docs/development.md §Hosts)
+- Overlay content holds only the named values and `Pre-Step-N`/`Post-Step-N` sections the writer exposes (README §Setting Up the Extension)
+- The Pi version check hard-codes the oldest supported Pi; raise it with every other listed place (../../docs/development.md §CI)
+- A second run on a configured project must change nothing; no automated tests cover the skill (README §Tests)
 
-## Component Overview
+## Navigation
 
-This plugin provides:
-- **Skill** (`skills/setting-up-commit-message-writer-extension/`): provisions the overlay content file and, per host, the configuration that delivers it to `commit-message-writer:writing-commit-messages` at runtime: hook entries on Claude Code, a root `AGENTS.override.md` section on Codex, nothing on Pi, where the writer's package extension reads the file.
-
-**No commands, agents, hooks, or MCP servers.** Skill-only plugin.
-
-## Relationship to commit-message-writer
-
-The `commit-message-writer` plugin documents the *content shape* of an overlay (Extension Contract, Recognized Named Values). This plugin documents and executes the *delivery* of that content. The two plugins are independent; install both when a project wants extension content to reach the parent skill.
-
-## Key Navigation Points
-
-| Task | Primary File | Key Concepts |
-|------|--------------|--------------|
-| Modify the setup workflow | `skills/setting-up-commit-message-writer-extension/SKILL.md` | Host detection (Claude Code, Codex, Pi), settings target choice, overlay content rules, idempotent settings merge, Pi version and package check |
-| Modify canonical paths | `skills/setting-up-commit-message-writer-extension/SKILL.md` | `.claude/hook-contexts/`, root `AGENTS.override.md`, Claude hook templates |
-
-## Testing
-
-No automated tests. The skill's effects are validated by re-running it on an already-configured project (idempotent no-op) and by inspecting the resulting `settings.json` and overlay file.
+- skills/setting-up-commit-message-writer-extension/SKILL.md: host detection, delivery entries, overlay template, settings merge, Pi checks
+- README.md: what the setup writes on each host
+- .claude-plugin/plugin.json, .codex-plugin/plugin.json: host manifests
+- CHANGELOG.md: released changes
