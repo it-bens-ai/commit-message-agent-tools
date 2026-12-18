@@ -412,6 +412,18 @@ test("an unreadable overlay gives a prompt expanded from /skill:writing-commit-m
   assert.deepEqual(notifications, [{ level: "warning", message: text }]);
 });
 
+test("a failure outside the overlay file gives a prompt expanded from /skill:writing-commit-messages a hidden message, with a warning", async (t) => {
+  const project = makeProject(t, OVERLAY);
+  const { ctx, notifications } = makeContext(project);
+  const brokenContext = { ...ctx, cwd: undefined };
+
+  const result = await handler("before_agent_start")(userPromptEvent(skillBlockPrompt("writing-commit-messages", SKILL_FILE)), brokenContext);
+
+  const text = `commit-message-writer: the project overlay could not be loaded: The "paths[0]" argument must be of type string. Received undefined`;
+  assert.deepEqual(result, { message: { content: text, customType: "commit-message-writer-overlay", display: false } });
+  assert.deepEqual(notifications, [{ level: "warning", message: text }]);
+});
+
 test("a prompt expanded from a same-name skill at another location gets no message", async (t) => {
   const project = makeProject(t, OVERLAY);
   const otherSkill = path.join(project, ".pi", "skills", "writing-commit-messages", "SKILL.md");

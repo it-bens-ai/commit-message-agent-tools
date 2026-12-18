@@ -168,12 +168,9 @@ function onToolResult(event: ToolResultEvent, ctx: ExtensionContext): ToolResult
   }
   // pi logs and drops a handler's exception and keeps the original result, so every failure becomes
   // an error result here instead.
+  let overlay: string | undefined;
   try {
-    const overlay = loadOverlay(ctx.cwd);
-    // Returning content alone would make pi drop the read tool's structured content.
-    return overlay === undefined
-      ? undefined
-      : { content: [...event.content, { text: overlay, type: "text" }], structuredContent: event.structuredContent };
+    overlay = loadOverlay(ctx.cwd);
   } catch (error) {
     const message = overlayFailureMessage(error);
     warn(ctx, message);
@@ -183,6 +180,10 @@ function onToolResult(event: ToolResultEvent, ctx: ExtensionContext): ToolResult
       structuredContent: event.structuredContent,
     };
   }
+  // Returning content alone would make pi drop the read tool's structured content.
+  return overlay === undefined
+    ? undefined
+    : { content: [...event.content, { text: overlay, type: "text" }], structuredContent: event.structuredContent };
 }
 
 function onBeforeAgentStart(event: BeforeAgentStartEvent, ctx: ExtensionContext): BeforeAgentStartEventResult | undefined {
@@ -193,14 +194,15 @@ function onBeforeAgentStart(event: BeforeAgentStartEvent, ctx: ExtensionContext)
   if (location === undefined || !isOwnSkillFile(location)) {
     return undefined;
   }
+  let overlay: string | undefined;
   try {
-    const overlay = loadOverlay(ctx.cwd);
-    return overlay === undefined ? undefined : { message: { content: overlay, customType: OVERLAY_MESSAGE_TYPE, display: false } };
+    overlay = loadOverlay(ctx.cwd);
   } catch (error) {
     const message = overlayFailureMessage(error);
     warn(ctx, message);
     return { message: { content: message, customType: OVERLAY_MESSAGE_TYPE, display: false } };
   }
+  return overlay === undefined ? undefined : { message: { content: overlay, customType: OVERLAY_MESSAGE_TYPE, display: false } };
 }
 
 export default function commitMessageWriter(pi: ExtensionAPI): void {
