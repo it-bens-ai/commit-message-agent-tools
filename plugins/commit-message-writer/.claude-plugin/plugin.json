@@ -7,5 +7,5 @@
     "email": "martin.bens@it-bens.de"
   },
   "license": "MIT",
-  "keywords": ["commit-messages", "conventional-commits", "git", "extendable", "skill"]
+  "keywords": ["commit-messages", "conventional-commits", "git", "extendable", "hooks", "skill"]
 }

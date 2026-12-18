@@ -1,0 +1,28 @@
+{
+  "description": "Delivers a project's overlay to the writing-commit-messages skill. Both hooks call a script that stays silent unless the skill is invoked and the project has an overlay under .agents, .pi or .claude in extensions/commit-message-writer/.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/scripts/inject-overlay.sh post-tool-use",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/scripts/inject-overlay.sh user-prompt",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

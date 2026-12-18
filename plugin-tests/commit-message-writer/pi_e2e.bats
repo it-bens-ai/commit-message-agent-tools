@@ -77,8 +77,8 @@ run_pi_scenario() {
         npm) package_dir="${BATS_FILE_TMPDIR}/npm-prefix/node_modules/@it-bens-ai/commit-message-agent-tools" ;;
     esac
 
-    mkdir -p "${run_dir}/project/.claude/hook-contexts" "${run_dir}/agent"
-    printf '## Post-Step-10\n\n%s\n' "${OVERLAY_MARKER}" >"${run_dir}/project/.claude/hook-contexts/writing-commit-messages.md"
+    mkdir -p "${run_dir}/project/.agents/extensions/commit-message-writer" "${run_dir}/agent"
+    printf '## Post-Step-10\n\n%s\n' "${OVERLAY_MARKER}" >"${run_dir}/project/.agents/extensions/commit-message-writer/writing-commit-messages.md"
     : >"${run_dir}/trace.jsonl"
 
     PI_CODING_AGENT_DIR="${run_dir}/agent" "${PI_BIN}" install "${package_dir}" </dev/null

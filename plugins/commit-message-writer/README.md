@@ -34,9 +34,19 @@ Both shapes are additive. The skill works without any extension; defaults produc
 
 ## Authoring Overlays
 
-An overlay is the project file `.claude/hook-contexts/writing-commit-messages.md`. It changes the skill's defaults and adds project steps through the two shapes in [Extension Contract](#extension-contract). Every host reads the overlay from that path.
+An overlay is the project file `<root>/extensions/commit-message-writer/writing-commit-messages.md`, where `<root>` is `.agents`, `.pi` or `.claude`. It changes the skill's defaults and adds project steps through the two shapes in [Extension Contract](#extension-contract).
 
 Use the companion plugin `commit-message-writer-extension-setup` to provision an overlay in your project. Its README section [Setting Up the Extension](../commit-message-writer-extension-setup/README.md#setting-up-the-extension) covers what the setup writes on each host.
+
+### Overlay location
+
+A new setup writes the overlay under `.agents`. When overlays exist under more than one root, the one under `.agents` is used before `.pi`, and `.pi` before `.claude`. Claude Code and Pi then show a warning that names every overlay path found. The writer's hooks and Pi extension do not read the former path `.claude/hook-contexts/writing-commit-messages.md`.
+
+The Claude Code hook looks for the overlay only in `CLAUDE_PROJECT_DIR`. Pi also searches the parent directories up to the git root, so the two hosts can use different overlays.
+
+Codex reads the overlay path that the root `AGENTS.override.md` names and does not warn about several overlays. After you move the overlay to another root, run the setup skill again so the override names the new path.
+
+Pi treats `.pi/extensions/` in its working directory as a project resource that needs trust. In interactive mode, an overlay under `.pi` makes Pi ask whether you trust the project. Pi does not ask when a saved decision, an extension, a command-line option, or a `defaultProjectTrust` other than `ask` decides it. Print, JSON, and RPC modes do not ask. Trust does not change which overlay the package's extension reads.
 
 ## Recognized Named Values
 
@@ -53,6 +63,10 @@ To suppress the footer template line, assign `footer.template` the empty string;
 
 The defaults above are the inline defaults in `skills/writing-commit-messages/SKILL.md`.
 
+## Claude Code
+
+The plugin ships `hooks/hooks.json`. A `PostToolUse` hook on the `Skill` tool and a `UserPromptSubmit` hook run `hooks/scripts/inject-overlay.sh`, which needs `jq` 1.6 or newer. The script adds the overlay from the project directory to the model's context in two cases. The `Skill` tool loads `commit-message-writer:writing-commit-messages`, or a prompt starts with `/commit-message-writer:writing-commit-messages` followed by whitespace or nothing. The script stays silent for every other skill and prompt. It also stays silent when the project has no overlay, or one that holds only whitespace. When the overlay path holds something other than a readable regular file, the model receives a message naming the path and the reason. Claude Code shows the same message to the user.
+
 ## Pi
 
 The repository root is a Pi package. The `package.json` fields that make Pi load this plugin are covered in the development guide's [Hosts](../../docs/development.md#hosts) section. Pi ignores the `model` and `effort` frontmatter fields, so the skill runs on the session model.
@@ -63,7 +77,7 @@ The oldest supported Pi release is listed in the repository README's [Requiremen
 
 ### Overlay delivery
 
-Each time Pi loads the skill, the extension looks for `.claude/hook-contexts/writing-commit-messages.md` in Pi's working directory, then in each parent directory. The search stops at the first directory that contains `.git`, so an overlay above the git root is never used. The first overlay path that exists is used:
+Each time Pi loads the skill, the extension looks for the overlay under each of the three roots in Pi's working directory, then in each parent directory. The search stops at the nearest directory that holds an overlay under any root. It also stops at the first directory that contains `.git`, so an overlay above the git root is never used. Within that directory the overlay is chosen by the precedence in [Overlay location](#overlay-location). It is delivered in two cases:
 
 - The model reads `skills/writing-commit-messages/SKILL.md` with the `read` tool. The extension appends the overlay to the result of a read that starts at the first line. A continuation read with a later `offset` gets no second copy.
 - The user runs `/skill:writing-commit-messages`. The extension adds the overlay to the run as a message the model sees and the session view hides. This applies only when Pi loaded the skill from this package. A user or project skill with the same name gets no overlay.

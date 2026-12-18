@@ -17,15 +17,15 @@ The [`commit-message-writer`](./plugins/commit-message-writer/) plugin writes an
 
 | Plugin | Skill | Also ships or writes |
 |---|---|---|
-| [`commit-message-writer`](./plugins/commit-message-writer/) | `writing-commit-messages` | The Pi extension that delivers the overlay on Pi |
-| [`commit-message-writer-extension-setup`](./plugins/commit-message-writer-extension-setup/) | `setting-up-commit-message-writer-extension` | Writes the overlay into your project, plus project hooks on Claude Code and a root `AGENTS.override.md` on Codex |
+| [`commit-message-writer`](./plugins/commit-message-writer/) | `writing-commit-messages` | The Claude Code hooks and the Pi extension that deliver the overlay |
+| [`commit-message-writer-extension-setup`](./plugins/commit-message-writer-extension-setup/) | `setting-up-commit-message-writer-extension` | Writes the overlay into your project, plus a root `AGENTS.override.md` on Codex |
 
-Neither plugin ships agents, MCP servers, slash commands, or hooks.
+Neither plugin ships agents, MCP servers, or slash commands.
 
 ## Requirements
 
 - `git`, and `bash` 4 or newer first on the `PATH`. The writer's gather script uses `mapfile`, which the `/bin/bash` 3.2 shipped with macOS lacks.
-- Claude Code only: `jq` 1.6 or newer, which the project hooks written by the setup skill run.
+- Claude Code only: `jq` 1.6 or newer, which the writer's hooks run.
 - Pi only: Node.js 22.19 or newer and Pi 1.2.0 or newer. The writer's README section [Supported versions](./plugins/commit-message-writer/README.md#supported-versions) explains the Pi floor.
 
 ## Install
@@ -66,7 +66,7 @@ The package holds both skills and the extension that delivers the overlay. Run `
 
 ## Documentation
 
-Each plugin's README describes its skill: [`commit-message-writer`](./plugins/commit-message-writer/README.md) covers the modes, the extension contract, the named values, and Pi, and [`commit-message-writer-extension-setup`](./plugins/commit-message-writer-extension-setup/README.md) covers what the setup writes on each host. [Development](./docs/development.md) covers the repository layout, hosts, test commands, and CI, and [Releasing](./docs/releasing.md) covers version bumps and npm publishing.
+Each plugin's README describes its skill: [`commit-message-writer`](./plugins/commit-message-writer/README.md) covers the modes, the extension contract, the named values, the overlay location, Claude Code hook delivery, and Pi, and [`commit-message-writer-extension-setup`](./plugins/commit-message-writer-extension-setup/README.md) covers what the setup writes on each host. [Development](./docs/development.md) covers the repository layout, hosts, test commands, and CI, and [Releasing](./docs/releasing.md) covers version bumps and npm publishing.
 
 ## License
 
