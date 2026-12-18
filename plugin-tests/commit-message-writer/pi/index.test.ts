@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { chmodSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import test, { type TestContext } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -108,7 +109,7 @@ for (const { label, readPath } of [
   { label: "an @-prefixed path", readPath: (_project: string): string => `@${SKILL_FILE}` },
   { label: "a file URL", readPath: (_project: string): string => pathToFileURL(SKILL_FILE).href },
 ]) {
-  test(`a read of the writer's SKILL.md by ${label} gets the overlay appended and keeps its structured content`, async (t) => {
+  test(`a read of the writer's SKILL.md by ${label} gets the overlay appended to its result`, async (t) => {
     const project = makeProject(t, OVERLAY);
     const event = await readEvent(project, { path: readPath(project) });
     const { ctx, notifications } = makeContext(project);
@@ -156,7 +157,11 @@ test("a read of the writer's SKILL.md by a ~ path gets the overlay appended", as
   const originalHome = process.env.HOME;
   process.env.HOME = home;
   t.after(() => {
-    process.env.HOME = originalHome;
+    if (originalHome === undefined) {
+      delete process.env.HOME;
+    } else {
+      process.env.HOME = originalHome;
+    }
   });
   const event = await readEvent(project, { path: "~/skill-link/SKILL.md" });
   const { ctx } = makeContext(project);
@@ -227,6 +232,16 @@ test("a write tool result for the writer's SKILL.md path is left unchanged", asy
   assert.equal(result, undefined);
 });
 
+test("a read event without a string path is left unchanged", async (t) => {
+  const project = makeProject(t, OVERLAY);
+  const event = { ...(await readEvent(project, { path: SKILL_FILE })), input: {} };
+  const { ctx } = makeContext(project);
+
+  const result = await handler("tool_result")(event, ctx);
+
+  assert.equal(result, undefined);
+});
+
 test("an errored read of the writer's SKILL.md is left unchanged", async (t) => {
   const project = makeProject(t, OVERLAY);
   const event = { ...(await readEvent(project, { path: SKILL_FILE })), isError: true };
@@ -241,7 +256,7 @@ for (const { label, overlay } of [
   { label: "no overlay file", overlay: undefined },
   { label: "an overlay file holding only whitespace", overlay: " \n\n" },
 ]) {
-  test(`with ${label}, a read of the writer's SKILL.md is left unchanged and nothing is shown`, async (t) => {
+  test(`with ${label}, a read of the writer's SKILL.md is left unchanged without a warning`, async (t) => {
     const project = makeProject(t, overlay);
     const event = await readEvent(project, { path: SKILL_FILE });
     const { ctx, notifications } = makeContext(project);
@@ -261,7 +276,7 @@ for (const { arrange, label, reason, skip } of [
     arrange: (file: string): void => {
       mkdirSync(file);
     },
-    label: "a directory",
+    label: "is a directory",
     reason: (_file: string): string => "it is not a regular file",
     skip: false,
   },
@@ -269,7 +284,7 @@ for (const { arrange, label, reason, skip } of [
     arrange: (file: string): void => {
       symlinkSync(path.join(path.dirname(file), "missing.md"), file);
     },
-    label: "a symlink to a missing file",
+    label: "is a symlink to a missing file",
     reason: (_file: string): string => "it is a symbolic link whose target does not exist",
     skip: false,
   },
@@ -278,12 +293,31 @@ for (const { arrange, label, reason, skip } of [
       writeFileSync(file, OVERLAY);
       chmodSync(file, 0o000);
     },
-    label: "a file without read permission",
+    label: "is a file without read permission",
     reason: (file: string): string => `EACCES: permission denied, open '${file}'`,
     skip: isRoot,
   },
+  {
+    arrange: (file: string): void => {
+      const directory = path.dirname(file);
+      rmSync(directory, { recursive: true });
+      symlinkSync(path.basename(directory), directory);
+    },
+    label: "is below a symlink loop",
+    reason: (file: string): string => `ELOOP: too many symbolic links encountered, lstat '${file}'`,
+    skip: false,
+  },
+  {
+    // Without O_NONBLOCK on the open, this case blocks the test process instead of failing.
+    arrange: (file: string): void => {
+      execFileSync("/usr/bin/mkfifo", [file], { timeout: 5000 });
+    },
+    label: "is a FIFO",
+    reason: (_file: string): string => "it is not a regular file",
+    skip: false,
+  },
 ]) {
-  test(`an overlay path holding ${label} turns the read of the writer's SKILL.md into an error naming the path, with a warning`, { skip }, async (t) => {
+  test(`an overlay path that ${label} turns the read of the writer's SKILL.md into an error naming the path, with a warning`, { skip }, async (t) => {
     const project = makeProject(t, undefined);
     const file = path.join(project, OVERLAY_RELATIVE_PATH);
     arrange(file);
@@ -355,7 +389,7 @@ test("a run started by a custom message gets no overlay message", async (t) => {
   assert.equal(result, undefined);
 });
 
-test("without an overlay file, a prompt expanded from /skill:writing-commit-messages gets no message and nothing is shown", async (t) => {
+test("without an overlay file, a prompt expanded from /skill:writing-commit-messages gets neither a message nor a warning", async (t) => {
   const project = makeProject(t, undefined);
   const { ctx, notifications } = makeContext(project);
 

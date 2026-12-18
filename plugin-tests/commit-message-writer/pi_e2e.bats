@@ -201,7 +201,7 @@ assert_pi_exits_cleanly() {
     run cat "${BATS_FILE_TMPDIR}/$1/exit-code"
     assert_output "0"
     run grep -F 'commit-message-writer:' "${BATS_FILE_TMPDIR}/$1/stderr.log"
-    assert_failure
+    assert_failure 1
 }
 
 @test "git layout: npm install in the clone leaves the working tree clean" {
