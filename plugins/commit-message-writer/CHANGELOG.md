@@ -10,7 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `gather.sh` no longer adds the whole commit history as a log section when it gathers working-tree changes. Only a commit range gets a log section.
-- `gather.sh` exits with status 2 when `git log` fails for a commit range, or when the changed-file list does not match the diff, instead of writing an incomplete table of contents.
+- `gather.sh` exits with status 2 when `git log` fails for a commit range, or when the changed-file list does not match the diff, instead of printing a table of contents with wrong or missing file names. It then prints no table of contents.
+- `gather.sh` labels the diff sections correctly when a file changes type, for example to a symlink. git writes such a change as two sections, and the file labels after it were shifted by one.
 - `gather.sh` now deletes commit-message tmpfiles older than six hours on macOS, where `/tmp` is a symlink, and deletes only files the current user owns.
 
 ## [2.0.1] - 2026-12-16

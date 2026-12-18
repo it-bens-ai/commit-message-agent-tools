@@ -183,3 +183,18 @@ teardown() {
     [ ! -e "$stale" ]
     [ -f "$fresh" ]
 }
+
+@test "gather.sh: pairs DIFF_FILE ranges with files after a type change" {
+    cd "$TEST_REPO"
+    echo "x" > entry && echo "y" > m.sh && git add entry m.sh && git commit -q -m "add files"
+    rm entry && ln -s m.sh entry
+    echo "z" >> m.sh
+    git add -A
+
+    run "$GATHER_SH" --cached
+
+    [ "$status" -eq 0 ]
+    local first_line
+    first_line="$(toc_lines DIFF_FILE m.sh | head -n 1)"
+    [ "$first_line" = "diff --git a/m.sh b/m.sh" ]
+}

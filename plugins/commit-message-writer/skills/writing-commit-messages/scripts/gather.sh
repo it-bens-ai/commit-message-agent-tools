@@ -102,6 +102,42 @@ git -C "$REPO_ROOT" --no-pager diff ${RANGE_ARGS[@]+"${RANGE_ARGS[@]}"} --no-col
 
 printf '=== END ===\n' >>"$TMPFILE"
 
+DIFF_START="$(awk '/^=== SECTION: diff ===/ { print NR; exit }' "$TMPFILE")"
+DIFF_END="$(awk -v s="$DIFF_START" 'NR > s && /^=== / { print NR - 1; exit }' "$TMPFILE")"
+
+# Built before anything is printed, so a failure leaves no table of contents on stdout.
+DIFF_FILE_LINES=()
+if [[ -n "$DIFF_START" && -n "$DIFF_END" && "$DIFF_END" -ge "$DIFF_START" ]]; then
+    FILES=()
+    while IFS=$'\t' read -r file_status path new_path; do
+        if [[ "$file_status" == R* || "$file_status" == C* ]]; then
+            path="$new_path"
+        fi
+        FILES+=("$path")
+        # git writes a type change, such as a file replaced by a symlink, as two diff sections.
+        if [[ "$file_status" == T ]]; then
+            FILES+=("$path")
+        fi
+    done < <(git -C "$REPO_ROOT" --no-pager diff ${RANGE_ARGS[@]+"${RANGE_ARGS[@]}"} --no-color --find-renames --name-status)
+    mapfile -t MARKS < <(awk -v s="$DIFF_START" -v e="$DIFF_END" '
+        NR > s && NR <= e && /^diff --git / { print NR }
+    ' "$TMPFILE")
+
+    n=${#MARKS[@]}
+    if (( ${#FILES[@]} != n )); then
+        fail "git listed ${#FILES[@]} changed files but the diff has ${n} file sections"
+    fi
+    for (( i = 0; i < n; i++ )); do
+        mark_start="${MARKS[i]}"
+        if (( i + 1 < n )); then
+            mark_end=$(( ${MARKS[i + 1]} - 1 ))
+        else
+            mark_end="$DIFF_END"
+        fi
+        DIFF_FILE_LINES+=("$(printf 'DIFF_FILE %-60s %d-%d' "${FILES[i]}" "$mark_start" "$mark_end")")
+    done
+fi
+
 printf 'TMPFILE=%s\n\n' "$TMPFILE"
 
 awk '
@@ -117,30 +153,7 @@ awk '
 }
 ' "$TMPFILE"
 
-DIFF_START="$(awk '/^=== SECTION: diff ===/ { print NR; exit }' "$TMPFILE")"
-DIFF_END="$(awk -v s="$DIFF_START" 'NR > s && /^=== / { print NR - 1; exit }' "$TMPFILE")"
-
-if [[ -n "$DIFF_START" && -n "$DIFF_END" && "$DIFF_END" -ge "$DIFF_START" ]]; then
-    mapfile -t FILES < <(git -C "$REPO_ROOT" --no-pager diff ${RANGE_ARGS[@]+"${RANGE_ARGS[@]}"} --no-color --find-renames --name-only)
-    mapfile -t MARKS < <(awk -v s="$DIFF_START" -v e="$DIFF_END" '
-        NR > s && NR <= e && /^diff --git / { print NR }
-    ' "$TMPFILE")
-
-    n=${#MARKS[@]}
-    if (( ${#FILES[@]} != n )); then
-        fail "git listed ${#FILES[@]} changed files but the diff has ${n} file sections"
-    fi
-    if (( n > 0 )); then
-        printf '\n'
-        for (( i = 0; i < n; i++ )); do
-            mark_start="${MARKS[i]}"
-            if (( i + 1 < n )); then
-                mark_end=$(( ${MARKS[i + 1]} - 1 ))
-            else
-                mark_end="$DIFF_END"
-            fi
-            path="${FILES[i]}"
-            printf 'DIFF_FILE %-60s %d-%d\n' "$path" "$mark_start" "$mark_end"
-        done
-    fi
+if (( ${#DIFF_FILE_LINES[@]} > 0 )); then
+    printf '\n'
+    printf '%s\n' "${DIFF_FILE_LINES[@]}"
 fi
