@@ -81,6 +81,17 @@ run_inject() {
     done
 }
 
+@test "inject-overlay.sh: a root that is a symlink to a directory delivers the overlay in it" {
+    mkdir -p "${PROJECT}/shared/${OVERLAY_SUBPATH%/*}"
+    printf '%s' "from shared" >"${PROJECT}/shared/${OVERLAY_SUBPATH}"
+    ln -s shared "${PROJECT}/.pi"
+
+    run_inject post-tool-use "${SKILL_INPUT}"
+
+    assert_success
+    assert_equal "$(jq -c . <<<"${output}")" "$(jq -nc '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: "from shared"}}')"
+}
+
 @test "inject-overlay.sh: overlays under several roots deliver .agents before .pi before .claude and warn with every path" {
     local agents pi claude
     pi=$(write_overlay .pi 'from .pi')

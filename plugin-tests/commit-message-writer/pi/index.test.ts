@@ -522,6 +522,14 @@ for (const root of [".agents", ".pi", ".claude"]) {
   });
 }
 
+test("a root that is a symlink to a directory supplies the overlay in it to both paths", async (t) => {
+  const project = makeProject(t, undefined);
+  writeOverlayUnder(project, "shared", OVERLAY);
+  symlinkSync("shared", path.join(project, ".pi"));
+
+  assert.deepEqual(await deliveredOverlays(project), { notifications: [], read: OVERLAY, skill: OVERLAY });
+});
+
 for (const { roots, used } of [
   { roots: [".agents", ".pi"], used: ".agents" },
   { roots: [".agents", ".claude"], used: ".agents" },
