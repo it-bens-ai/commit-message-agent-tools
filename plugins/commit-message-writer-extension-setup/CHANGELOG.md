@@ -11,10 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Migration of a former setup. The skill offers the content of `.claude/hook-contexts/writing-commit-messages.md` as the starting point for the new overlay, then deletes that file and removes the hook entries that read it from `.claude/settings.json` and `.claude/settings.local.json`.
 - On Claude Code, a check with `claude plugin list` that `commit-message-writer` 3.0.0 or newer is installed and enabled.
+- On Pi, a note that Pi asks whether the user trusts the project when the overlay is under `.pi`.
 
 ### Changed
 
-- **Breaking:** the skill writes the overlay to `.agents/extensions/commit-message-writer/writing-commit-messages.md`. It keeps an existing overlay under `.pi` or `.claude` at the same subpath, and asks which one to keep when there are several. The Codex `AGENTS.override.md` section names the chosen path.
+- **Breaking:** the skill writes the overlay to `.agents/extensions/commit-message-writer/writing-commit-messages.md`. It keeps an existing overlay under `.pi` or `.claude` at the same subpath, and stops without changing a file when there are several, until the user keeps only one. The Codex `AGENTS.override.md` section names the chosen path.
 
 ### Removed
 

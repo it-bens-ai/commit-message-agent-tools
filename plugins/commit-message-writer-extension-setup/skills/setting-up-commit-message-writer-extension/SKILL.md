@@ -25,17 +25,23 @@ digraph setting_up_commit_message_writer_extension {
     "Pi 1.2.0 or newer and package listed?" [shape=diamond];
     "Tell the user to update Pi or install the package" [shape=box];
     "Find existing overlays and former setup" [shape=box];
-    "Choose the overlay path" [shape=box];
+    "Overlay files present?" [shape=diamond];
+    "Use .agents/extensions/commit-message-writer/" [shape=box];
+    "Keep the existing overlay path" [shape=box];
+    "List the overlays, recommend the first in root order, and ask the user to keep only one" [shape=box];
+    "Stop until one overlay remains" [shape=octagon, style=filled, fillcolor=red];
     "Gather overlay content" [shape=box];
     "Define the delivery entries" [shape=box];
     "Confirm the plan" [shape=box];
     "Plan approved?" [shape=diamond];
     "Stop without writing" [shape=octagon, style=filled, fillcolor=red];
     "Write the overlay content file" [shape=box];
-    "Former setup or other overlays present?" [shape=diamond];
-    "Remove the former setup and other overlays" [shape=box];
+    "Former setup present?" [shape=diamond];
+    "Remove the former setup" [shape=box];
     "Merge the delivery entries" [shape=box];
     "Verify" [shape=box];
+    "Host Pi and the overlay under .pi?" [shape=diamond];
+    "Tell the user that Pi asks for project trust" [shape=box];
     "All checks pass?" [shape=diamond];
     "Report setup incomplete" [shape=doublecircle];
     "Report and confirm delivery" [shape=doublecircle];
@@ -56,16 +62,25 @@ digraph setting_up_commit_message_writer_extension {
     "Pi 1.2.0 or newer and package listed?" -> "Tell the user to update Pi or install the package" [label="no"];
     "Tell the user to update Pi or install the package" -> "Find existing overlays and former setup";
     "Use root AGENTS.override.md" -> "Find existing overlays and former setup";
-    "Find existing overlays and former setup" -> "Choose the overlay path" -> "Gather overlay content";
+    "Find existing overlays and former setup" -> "Overlay files present?";
+    "Overlay files present?" -> "Use .agents/extensions/commit-message-writer/" [label="none"];
+    "Overlay files present?" -> "Keep the existing overlay path" [label="one"];
+    "Overlay files present?" -> "List the overlays, recommend the first in root order, and ask the user to keep only one" [label="several"];
+    "List the overlays, recommend the first in root order, and ask the user to keep only one" -> "Stop until one overlay remains";
+    "Use .agents/extensions/commit-message-writer/" -> "Gather overlay content";
+    "Keep the existing overlay path" -> "Gather overlay content";
     "Gather overlay content" -> "Define the delivery entries" -> "Confirm the plan" -> "Plan approved?";
     "Plan approved?" -> "Write the overlay content file" [label="yes"];
     "Plan approved?" -> "Gather overlay content" [label="content changed"];
     "Plan approved?" -> "Stop without writing" [label="rejected"];
-    "Write the overlay content file" -> "Former setup or other overlays present?";
-    "Former setup or other overlays present?" -> "Remove the former setup and other overlays" [label="yes"];
-    "Former setup or other overlays present?" -> "Merge the delivery entries" [label="no"];
-    "Remove the former setup and other overlays" -> "Merge the delivery entries";
-    "Merge the delivery entries" -> "Verify" -> "All checks pass?";
+    "Write the overlay content file" -> "Former setup present?";
+    "Former setup present?" -> "Remove the former setup" [label="yes"];
+    "Former setup present?" -> "Merge the delivery entries" [label="no"];
+    "Remove the former setup" -> "Merge the delivery entries";
+    "Merge the delivery entries" -> "Verify" -> "Host Pi and the overlay under .pi?";
+    "Host Pi and the overlay under .pi?" -> "Tell the user that Pi asks for project trust" [label="yes"];
+    "Host Pi and the overlay under .pi?" -> "All checks pass?" [label="no"];
+    "Tell the user that Pi asks for project trust" -> "All checks pass?";
     "All checks pass?" -> "Report and confirm delivery" [label="yes"];
     "All checks pass?" -> "Report setup incomplete" [label="no"];
 }
@@ -93,13 +108,13 @@ Record, relative to the project root:
 - The former overlay file `.claude/hook-contexts/writing-commit-messages.md`, if it exists.
 - Former Claude Code settings entries: every entry in `.hooks.PostToolUse[].hooks` or `.hooks.UserPromptSubmit[].hooks` of `.claude/settings.json` and `.claude/settings.local.json` whose `command` contains `hook-contexts/writing-commit-messages.md`. Check both files on every host, because the project may also be used from Claude Code.
 
-### Step 4: Choose the overlay path
+### Step 4: Settle the overlay path
 
-- If exactly one overlay file exists, keep it at its path.
-- If several exist, show the user each path and its content, and ask which one to keep. The others are removed in Step 9.
-- If none exists, use `.agents/extensions/commit-message-writer/writing-commit-messages.md`.
+- **None exists.** Use `.agents/extensions/commit-message-writer/writing-commit-messages.md`.
+- **One exists.** Use it. Do not move it to another root.
+- **Several exist.** List each path with its content. Recommend keeping the first in the order `.agents`, `.pi`, `.claude`. Ask the user to keep exactly one, move any content they want from the others into it, and remove the others by hand. Change no file. Stop, and run this skill again once only one exists.
 
-When the former overlay file exists, its content is the starting point for Step 5 if no overlay file exists, and is shown to the user beside the kept overlay otherwise.
+When the former overlay file exists, its content is the starting point for Step 5 if no overlay file exists, and is shown to the user beside the existing overlay otherwise.
 
 ### Step 5: Gather overlay content
 
@@ -137,7 +152,7 @@ Present the user with:
 
 - The overlay path and the overlay content to be written.
 - The Codex delivery entries that will be merged (none for Claude Code and Pi).
-- Every file and settings entry from Step 3 that Step 9 will remove: the former overlay file, the former settings entries, and the overlay files not kept in Step 4.
+- The former overlay file and the former settings entries from Step 3 that Step 9 will remove.
 
 Wait for explicit approval before any write. If the user amends the content, return to Step 5. If the user rejects the plan, stop without writing.
 
@@ -163,13 +178,12 @@ One bullet per assigned name under the single `## Named-value assignments` headi
 
 Verify after writing: every section in the file is one of the three template sections above and appears in the order shown.
 
-### Step 9: Remove the former setup and other overlays
+### Step 9: Remove the former setup
 
-Skip this step when Step 3 found no former overlay file, no former settings entries, and no overlay file besides the one chosen in Step 4.
+Skip this step when Step 3 found no former overlay file and no former settings entries.
 
-1. Delete the overlay files not kept in Step 4.
-2. Delete `.claude/hook-contexts/writing-commit-messages.md`. Leave other files in `.claude/hook-contexts/` untouched. Delete the directory only when it is empty afterwards.
-3. In each settings file recorded in Step 3, remove the recorded entries. Remove matcher elements left with an empty `hooks` array, and remove `.hooks.PostToolUse`, `.hooks.UserPromptSubmit` or `.hooks` when they are left empty. Do not modify any unrelated key, matcher, or entry. Write the result atomically (temp file in the same directory, then rename).
+1. Delete `.claude/hook-contexts/writing-commit-messages.md`. Leave other files in `.claude/hook-contexts/` untouched. Delete the directory only when it is empty afterwards.
+2. In each settings file recorded in Step 3, remove the recorded entries. Remove matcher elements left with an empty `hooks` array, and remove `.hooks.PostToolUse`, `.hooks.UserPromptSubmit` or `.hooks` when they are left empty. Do not modify any unrelated key, matcher, or entry. Write the result atomically (temp file in the same directory, then rename).
 
 ### Step 10: Merge the delivery entries
 
@@ -183,10 +197,12 @@ Ensure the overlay file, and for Codex `AGENTS.override.md`, are not ignored by 
 
 Confirm in this order:
 
-1. The overlay file exists at the path chosen in Step 4 and matches the Step 8 template, and no other overlay file from Step 3 remains.
+1. The overlay file exists at the path chosen in Step 4 and matches the Step 8 template.
 2. `.claude/hook-contexts/writing-commit-messages.md` does not exist, every settings file edited in Step 9 is valid JSON, and no `command` in it contains `hook-contexts/writing-commit-messages.md`.
 3. Claude Code: `claude plugin list` shows `commit-message-writer` at 3.0.0 or newer and enabled, and the overlay file is tracked and committed.
 4. Codex: root `AGENTS.override.md` contains the canonical extension section naming the overlay path, retains root `AGENTS.md` through the explicit read instruction when applicable, contains no `@path` references (Codex reads them as literal strings), and both project files are tracked and committed.
 5. Pi: `pi --version` prints 1.2.0 or newer, `pi list` shows the package, and the overlay file is tracked and committed.
+
+On Pi, if the overlay is under `.pi`, tell the user that Pi asks in interactive mode whether they trust the project, unless a trust decision already applies.
 
 If a check fails, report the setup as incomplete and name the failed check. Otherwise report the overlay path and the files written and removed. For Claude Code, invoke `commit-message-writer:writing-commit-messages` to confirm delivery. For Codex, start a new session from the project root or a subdirectory and invoke the writing skill to confirm the override is active. For Pi, start a new session in the project root and run `/skill:writing-commit-messages` to confirm the overlay arrives.
