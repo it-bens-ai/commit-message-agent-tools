@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-18
+
 ### Added
 
 - Migration of a former setup. The skill offers the content of `.claude/hook-contexts/writing-commit-messages.md` as the starting point for the new overlay, then deletes that file and removes the hook entries that read it from `.claude/settings.json` and `.claude/settings.local.json`.

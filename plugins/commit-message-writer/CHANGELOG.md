@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-18
+
 ### Added
 
 - Claude Code hooks in the plugin itself. `hooks/hooks.json` runs `hooks/scripts/inject-overlay.sh` on `PostToolUse` for the `Skill` tool and on `UserPromptSubmit`, so projects no longer carry hook entries in their settings. The script needs `jq` 1.6 or newer.

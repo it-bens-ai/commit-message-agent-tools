@@ -1,6 +1,6 @@
 {
   "name": "@it-bens-ai/commit-message-agent-tools",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "Conventional Commit message skill for pi, with project overlays delivered by an extension, plus the skill that sets up a project's overlay.",
   "type": "module",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "commit-message-writer",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "Generate and validate Conventional Commit messages from staged changes, branches, or individual commits.",
   "author": {
     "name": "Martin Bens",
