@@ -11,13 +11,15 @@ import type {
   ToolResultEventResult,
 } from "@earendil-works/pi-coding-agent";
 
-const SKILL_FILE = fileURLToPath(new URL("../skills/writing-commit-messages/SKILL.md", import.meta.url));
+const SKILL_NAME = "writing-commit-messages";
+const SKILL_FILE = fileURLToPath(new URL(`../skills/${SKILL_NAME}/SKILL.md`, import.meta.url));
 const SKILL_FILE_REAL_PATH = realpathSync(SKILL_FILE);
 const OVERLAY_RELATIVE_PATH = path.join(".claude", "hook-contexts", "writing-commit-messages.md");
-// How pi opens the user message that `/skill:writing-commit-messages` expands into; group 1 is the
-// skill file pi loaded.
-const SKILL_BLOCK_START = /^<skill name="writing-commit-messages" location="([^"]+)">\n/;
+// How pi opens the user message that `/skill:writing-commit-messages` expands into, for example
+// `<skill name="writing-commit-messages" location="/abs/SKILL.md">`; group 1 is the skill file pi loaded.
+const SKILL_BLOCK_START = new RegExp(`^<skill name="${SKILL_NAME}" location="([^"]+)">\n`);
 const OVERLAY_MESSAGE_TYPE = "commit-message-writer-overlay";
+// The spaces pi's read tool turns into plain spaces, for example U+00A0 and U+202F.
 const UNICODE_SPACES = /[\u{A0}\u{2000}-\u{200A}\u{202F}\u{205F}\u{3000}]/gu;
 
 function errorMessage(error: unknown): string {
@@ -28,9 +30,7 @@ function hasErrorCode(error: unknown, code: string): boolean {
   return error instanceof Error && "code" in error && error.code === code;
 }
 
-/**
-Shows a warning in pi's UI, or writes it to stderr when pi runs without one (print and JSON modes).
-*/
+// hasUI is false in print and JSON modes, where only stderr reaches the user.
 function warn(ctx: ExtensionContext, message: string): void {
   if (ctx.hasUI) {
     ctx.ui.notify(message, "warning");
@@ -39,11 +39,7 @@ function warn(ctx: ExtensionContext, message: string): void {
   process.stderr.write(`${message}\n`);
 }
 
-/**
-Resolves a `read` tool path the way pi's read tool does: Unicode spaces become plain spaces, a
-leading `@` is dropped, `~` names the home directory, a `file://` URL names its file, and a relative
-path resolves against `cwd`.
-*/
+// Mirrors how pi's read tool resolves its path, so a read of SKILL.md is recognized in every form pi accepts.
 function resolveReadPath(input: string, cwd: string): string {
   const spaced = input.replaceAll(UNICODE_SPACES, " ");
   let normalized = spaced.startsWith("@") ? spaced.slice(1) : spaced;
@@ -70,10 +66,7 @@ function isOwnSkillFile(file: string): boolean {
   }
 }
 
-/**
-True for a read that starts at the first line. pi's read tool starts there for an absent or null
-offset and for any offset up to 1.
-*/
+// pi's read tool starts at the first line for an absent or null offset and for any offset up to 1.
 function isReadFromTop(offset: unknown): boolean {
   return offset === undefined || offset === null || (typeof offset === "number" && offset <= 1);
 }
@@ -82,9 +75,13 @@ function failureText(file: string, error: unknown): string {
   return `commit-message-writer: the project overlay ${file} could not be read: ${errorMessage(error)}`;
 }
 
-/**
-An overlay path that exists but cannot be used. The message names the path and the reason.
-*/
+function overlayFailureMessage(error: unknown): string {
+  return error instanceof OverlayError
+    ? error.message
+    : `commit-message-writer: the project overlay could not be loaded: ${errorMessage(error)}`;
+}
+
+// A failure to check or read an overlay path. The message names the path and the reason.
 class OverlayError extends Error {
   constructor(file: string, cause: unknown) {
     super(failureText(file, cause), { cause });
@@ -104,11 +101,7 @@ function doesPathExist(file: string): boolean {
   }
 }
 
-/**
-Returns the first overlay path that exists in `cwd` or one of its parents, or `undefined` when there
-is none. The search ends at the first directory that contains `.git`, the project root, or at the
-filesystem root.
-*/
+// The search stops at the project root, the first directory that contains `.git`.
 function findOverlayFile(cwd: string): string | undefined {
   let directory = path.resolve(cwd);
   for (;;) {
@@ -124,11 +117,8 @@ function findOverlayFile(cwd: string): string | undefined {
   }
 }
 
-/**
-Returns the overlay text, or `undefined` when the project has no overlay file or the file holds only
-whitespace. Throws when the path holds something other than a readable regular file, including a
-link to a missing target.
-*/
+// An overlay that holds only whitespace counts as absent. Anything other than a readable regular file
+// throws, including a link to a missing target.
 function readOverlay(file: string): string | undefined {
   let fd: number;
   try {
@@ -154,10 +144,6 @@ function readOverlay(file: string): string | undefined {
   }
 }
 
-/**
-Returns the project's overlay text, or `undefined` when there is no overlay file or it holds only
-whitespace. Throws an `OverlayError` naming the path for any other failure.
-*/
 function loadOverlay(cwd: string): string | undefined {
   const file = findOverlayFile(cwd);
   if (file === undefined) {
@@ -170,9 +156,6 @@ function loadOverlay(cwd: string): string | undefined {
   }
 }
 
-/**
-Appends the overlay to a read of this package's writing-commit-messages SKILL.md.
-*/
 function onToolResult(event: ToolResultEvent, ctx: ExtensionContext): ToolResultEventResult | undefined {
   if (
     event.toolName !== "read" ||
@@ -183,8 +166,8 @@ function onToolResult(event: ToolResultEvent, ctx: ExtensionContext): ToolResult
   ) {
     return undefined;
   }
-  // pi logs and drops a handler's exception and keeps the original result, so a failure becomes an
-  // error result here instead.
+  // pi logs and drops a handler's exception and keeps the original result, so every failure becomes
+  // an error result here instead.
   try {
     const overlay = loadOverlay(ctx.cwd);
     // Returning content alone would make pi drop the read tool's structured content.
@@ -192,22 +175,16 @@ function onToolResult(event: ToolResultEvent, ctx: ExtensionContext): ToolResult
       ? undefined
       : { content: [...event.content, { text: overlay, type: "text" }], structuredContent: event.structuredContent };
   } catch (error) {
-    if (!(error instanceof OverlayError)) {
-      throw error;
-    }
-    warn(ctx, error.message);
+    const message = overlayFailureMessage(error);
+    warn(ctx, message);
     return {
-      content: [...event.content, { text: error.message, type: "text" }],
+      content: [...event.content, { text: message, type: "text" }],
       isError: true,
       structuredContent: event.structuredContent,
     };
   }
 }
 
-/**
-Adds the overlay as a hidden message to a prompt that `/skill:writing-commit-messages` expanded from
-this package's skill. An unusable overlay becomes a hidden message naming the path and the reason.
-*/
 function onBeforeAgentStart(event: BeforeAgentStartEvent, ctx: ExtensionContext): BeforeAgentStartEventResult | undefined {
   if (event.messageType !== "user") {
     return undefined;
@@ -220,11 +197,9 @@ function onBeforeAgentStart(event: BeforeAgentStartEvent, ctx: ExtensionContext)
     const overlay = loadOverlay(ctx.cwd);
     return overlay === undefined ? undefined : { message: { content: overlay, customType: OVERLAY_MESSAGE_TYPE, display: false } };
   } catch (error) {
-    if (!(error instanceof OverlayError)) {
-      throw error;
-    }
-    warn(ctx, error.message);
-    return { message: { content: error.message, customType: OVERLAY_MESSAGE_TYPE, display: false } };
+    const message = overlayFailureMessage(error);
+    warn(ctx, message);
+    return { message: { content: message, customType: OVERLAY_MESSAGE_TYPE, display: false } };
   }
 }
 
