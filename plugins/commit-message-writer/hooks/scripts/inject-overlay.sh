@@ -1,12 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-# Delivers the project overlay to commit-message-writer:writing-commit-messages
-# on Claude Code. Usage: inject-overlay.sh post-tool-use|user-prompt, with the
-# hook input JSON on stdin.
-
 SKILL="commit-message-writer:writing-commit-messages"
-# Overlay roots in precedence order. Each holds the overlay at OVERLAY_SUBPATH.
+# Precedence order: the first root that holds the overlay wins.
 OVERLAY_ROOTS=(.agents .pi .claude)
 OVERLAY_SUBPATH="extensions/commit-message-writer/writing-commit-messages.md"
 
