@@ -40,7 +40,7 @@ Use the companion plugin `commit-message-writer-extension-setup` to provision an
 
 ### Overlay location
 
-The setup skill writes the overlay under `.agents`. When overlays exist under more than one root, the one under `.agents` is used before `.pi`, and `.pi` before `.claude`. Claude Code and Pi then show a warning that names every overlay path found. The former path `.claude/hook-contexts/writing-commit-messages.md` is not read.
+A new setup writes the overlay under `.agents`. When overlays exist under more than one root, the one under `.agents` is used before `.pi`, and `.pi` before `.claude`. Claude Code and Pi then show a warning that names every overlay path found. The writer's hooks and Pi extension do not read the former path `.claude/hook-contexts/writing-commit-messages.md`.
 
 The Claude Code hook looks for the overlay only in `CLAUDE_PROJECT_DIR`. Pi also searches the parent directories up to the git root, so the two hosts can use different overlays.
 

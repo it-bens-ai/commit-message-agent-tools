@@ -66,7 +66,7 @@ The package holds both skills and the extension that delivers the overlay. Run `
 
 ## Documentation
 
-Each plugin's README describes its skill: [`commit-message-writer`](./plugins/commit-message-writer/README.md) covers the modes, the extension contract, the named values, and Pi, and [`commit-message-writer-extension-setup`](./plugins/commit-message-writer-extension-setup/README.md) covers what the setup writes on each host. [Development](./docs/development.md) covers the repository layout, hosts, test commands, and CI, and [Releasing](./docs/releasing.md) covers version bumps and npm publishing.
+Each plugin's README describes its skill: [`commit-message-writer`](./plugins/commit-message-writer/README.md) covers the modes, the extension contract, the named values, the overlay location, Claude Code hook delivery, and Pi, and [`commit-message-writer-extension-setup`](./plugins/commit-message-writer-extension-setup/README.md) covers what the setup writes on each host. [Development](./docs/development.md) covers the repository layout, hosts, test commands, and CI, and [Releasing](./docs/releasing.md) covers version bumps and npm publishing.
 
 ## License
 

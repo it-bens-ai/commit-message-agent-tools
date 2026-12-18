@@ -87,7 +87,7 @@ To raise the oldest supported Pi version, edit these places:
 - `pi-version` in `ci.yml`
 - the Requirements section of the root [README](../README.md#requirements)
 - the reason given in the writer's README section [Supported versions](../plugins/commit-message-writer/README.md#supported-versions)
-- the Pi version check in `plugins/commit-message-writer-extension-setup/skills/setting-up-commit-message-writer-extension/SKILL.md`, in its digraph, Step 2, and Step 8
+- the Pi version check in `plugins/commit-message-writer-extension-setup/skills/setting-up-commit-message-writer-extension/SKILL.md`, in its digraph, Step 2, and Step 11
 - the `pi --version` sentence in the setup README's [Quick Start](../plugins/commit-message-writer-extension-setup/README.md#quick-start)
 
 The job then installs jq and runs the version check, type-check, lint, and Node tests. Next it installs ShellCheck 0.12.0 and runs `.github/scripts/shellcheck.sh`. Finally it installs BATS core 1.14.0 and assert 2.2.4 (with support), then runs every BATS suite. The Pi end-to-end suite is one of them, so each leg tests its own Pi release.

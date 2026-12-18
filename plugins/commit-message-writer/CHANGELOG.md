@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Breaking:** the project overlay moved from `.claude/hook-contexts/writing-commit-messages.md` to `<root>/extensions/commit-message-writer/writing-commit-messages.md`, where `<root>` is `.agents`, `.pi` or `.claude`. When overlays exist under more than one root, `.agents` is used before `.pi` and `.pi` before `.claude`, and Claude Code and Pi show a warning naming every overlay path found. The former path is no longer read. Run the setup skill again to move an existing overlay.
+- **Breaking:** the project overlay moved from `.claude/hook-contexts/writing-commit-messages.md` to `<root>/extensions/commit-message-writer/writing-commit-messages.md`, where `<root>` is `.agents`, `.pi` or `.claude`. When overlays exist under more than one root, `.agents` is used before `.pi` and `.pi` before `.claude`, and Claude Code and Pi show a warning naming every overlay path found. The writer's hooks and Pi extension do not read the former path. Run the setup skill again to move an existing overlay.
 
 ### Fixed
 
